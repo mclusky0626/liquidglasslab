@@ -495,123 +495,60 @@ el.style.setProperty('--angle', deg + 'deg');</code></pre>
   </div>
 </section>
 
-<!-- ============ 사용 경험 ============ -->
-<section class="band band--black on-dark section" id="experience" aria-labelledby="experience-title">
+<!-- ============ 어디에 두어도 ============ -->
+<section class="band band--black on-dark section" id="anywhere" aria-labelledby="anywhere-title">
   <div class="wrap section-head section-head--center">
-    <p class="eyebrow">사용 경험</p>
-    <h2 class="headline headline--xl" id="experience-title">보던 중<br>반가운 매혹.</h2>
+    <p class="eyebrow">어디에 두어도</p>
+    <h2 class="headline headline--xl" id="anywhere-title">어떤 그림 위에서도<br>읽히는 유리.</h2>
+    <p class="copy">음악 위젯을 끌어 그림의 밝은 곳과 어두운 곳을 오가 보세요. 유리가 아래 배경의 밝기를 읽어 색조와 글자색을 스스로 바꿉니다. 배경과 유리 종류도 바꿔 볼 수 있습니다.</p>
   </div>
 
-  <div class="wrap">
-    <div class="tabs" role="tablist" aria-label="화면 예시">
-      <button class="tabs__tab" type="button" role="tab" id="tab-tabbar" aria-controls="xp-panel" aria-selected="true" data-screen="tabbar">탭 바</button>
-      <button class="tabs__tab" type="button" role="tab" id="tab-nav" aria-controls="xp-panel" aria-selected="false" data-screen="nav" tabindex="-1">내비게이션</button>
-      <button class="tabs__tab" type="button" role="tab" id="tab-control" aria-controls="xp-panel" aria-selected="false" data-screen="control" tabindex="-1">제어 센터</button>
-      <button class="tabs__tab" type="button" role="tab" id="tab-notify" aria-controls="xp-panel" aria-selected="false" data-screen="notify" tabindex="-1">알림</button>
-    </div>
-  </div>
-
-  <div class="wrap xp" id="xp-panel" role="tabpanel" aria-labelledby="tab-tabbar">
-    <div class="xp__device">
-    <div class="phone" aria-label="iPhone 화면 예시">
-      <div class="phone__screen">
-        <div class="phone__island" aria-hidden="true"></div>
-        <div class="phone__status" aria-hidden="true">
-          <span>9:41</span>
-          <span class="phone__status-icons">
-            <svg viewBox="0 0 20 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="6" width="3" height="6" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
-            <svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".5"/></svg>
-          </span>
+  <div class="wrap wrap--wide">
+    <div class="pg-stage" id="pg-stage">
+      <img class="pg-stage__bg" id="pg-bg" src="assets/illust-underwater.jpg" alt="" draggable="false">
+      <div class="pg-widget glass" id="pg-widget" tabindex="0" role="group" aria-label="음악 위젯. 끌어서 옮기거나 화살표 키로 움직일 수 있습니다." data-lit>
+        <div class="pg-widget__head">
+          <img class="pg-widget__art" id="pg-art" src="assets/illust-poster.jpg" alt="" draggable="false">
+          <div class="pg-widget__meta">
+            <p class="pg-widget__title" id="pg-title">Glass Waves</p>
+            <p class="pg-widget__artist">Liquid Lab</p>
+          </div>
         </div>
-
-        <!-- 탭 바 -->
-        <div class="screen screen--photos" data-screen="tabbar">
-          <div class="scroller" id="photos-scroller" tabindex="0" aria-label="사진 보관함 스크롤 영역">
-            <p class="ios-title">보관함</p>
-            <div class="photo-grid" id="photo-grid"></div>
-          </div>
-          <div class="ios-tabbar glass" data-refract="refraction:70;bezel:22;blur:3;dispersion:.35;saturation:1.8" data-mirror=".screen">
-            <button class="ios-tab is-active" type="button" aria-label="보관함">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor"/><rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor"/><rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor"/></svg>
-              <span>보관함</span>
-            </button>
-            <button class="ios-tab" type="button" aria-label="추억">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" fill="currentColor"/></svg>
-              <span>추억</span>
-            </button>
-            <button class="ios-tab" type="button" aria-label="앨범">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2.5" fill="currentColor"/><path d="M6.5 5h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-              <span>앨범</span>
-            </button>
-          </div>
-          <button class="ios-search glass" type="button" aria-label="검색" data-refract="refraction:60;bezel:20;blur:3;dispersion:.35;saturation:1.8" data-mirror=".screen">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <div class="pg-widget__bar" aria-hidden="true"><span id="pg-progress"></span></div>
+        <div class="pg-widget__ctrls">
+          <button class="pg-btn" type="button" id="pg-prev" aria-label="이전 곡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.4v14H6zM20 5v14L9.5 12z" fill="currentColor"/></svg></button>
+          <button class="pg-btn pg-btn--lg" type="button" id="pg-play" aria-label="재생" aria-pressed="false">
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12z" fill="currentColor"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg>
           </button>
-          <div class="viewer" id="viewer" role="dialog" aria-label="사진 보기" hidden>
-            <img class="viewer__img" id="viewer-img" src="assets/illust-lineup.jpg" alt="">
-            <div class="viewer__top">
-              <button class="ios-pill glass" type="button" id="viewer-back" data-refract="refraction:44;bezel:16;blur:2;dispersion:.4;saturation:1.6" data-mirror=".viewer">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>보관함</span>
-              </button>
-              <span class="ios-pill ios-pill--count glass" id="viewer-count" data-refract="refraction:44;bezel:16;blur:2;dispersion:.4;saturation:1.6" data-mirror=".viewer">1 / 10</span>
-            </div>
-            <div class="viewer__bar glass" data-refract="refraction:60;bezel:22;blur:2;dispersion:.4;saturation:1.7" data-mirror=".viewer">
-              <button class="viewer__btn" type="button" id="viewer-prev" aria-label="이전 사진"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <button class="viewer__btn" type="button" id="viewer-like" aria-pressed="false" aria-label="좋아요"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" fill="currentColor"/></svg></button>
-              <button class="viewer__btn" type="button" id="viewer-next" aria-label="다음 사진"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            </div>
-          </div>
+          <button class="pg-btn" type="button" id="pg-next" aria-label="다음 곡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 5H18v14h-2.4zM4 5v14l10.5-7z" fill="currentColor"/></svg></button>
         </div>
+      </div>
+      <p class="pg-stage__readout" id="pg-readout" aria-live="polite"></p>
+    </div>
 
-        <!-- 내비게이션 -->
-        <div class="screen screen--album" data-screen="nav" hidden>
-          <div class="scroller" id="album-scroller" tabindex="0" aria-label="앨범 스크롤 영역">
-            <div class="album">
-              <div class="album__art" aria-hidden="true"></div>
-              <p class="album__title">Glass Waves</p>
-              <p class="album__artist">Liquid Lab</p>
-              <div class="album__actions"><span>재생</span><span>임의 재생</span></div>
-            </div>
-            <ol class="tracks" id="tracks"></ol>
-          </div>
-          <div class="ios-navbar">
-            <button class="ios-circle glass" type="button" aria-label="뒤로" data-refract="refraction:50;bezel:18;blur:2;dispersion:.4;saturation:1.8" data-mirror=".screen">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <span class="ios-navbar__title">Glass Waves</span>
-            <button class="ios-circle glass" type="button" aria-label="더 보기" data-refract="refraction:50;bezel:18;blur:2;dispersion:.4;saturation:1.8" data-mirror=".screen">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/></svg>
-            </button>
-          </div>
+    <div class="pg-controls">
+      <div class="pg-controls__group">
+        <p class="pg-controls__label" id="pg-bg-label">배경</p>
+        <div class="pg-thumbs" role="group" aria-labelledby="pg-bg-label">
+          <button class="pg-thumb" type="button" data-pgbg="underwater" aria-pressed="true" aria-label="바닷속"><img src="assets/illust-underwater.jpg" alt=""></button>
+          <button class="pg-thumb" type="button" data-pgbg="lineup" aria-pressed="false" aria-label="단체 일러스트"><img src="assets/illust-lineup.jpg" alt=""></button>
+          <button class="pg-thumb" type="button" data-pgbg="christmas" aria-pressed="false" aria-label="크리스마스"><img src="assets/illust-christmas.jpg" alt=""></button>
+          <button class="pg-thumb" type="button" data-pgbg="silhouette-stage" aria-pressed="false" aria-label="무대 실루엣"><img src="assets/illust-silhouette-stage.jpg" alt=""></button>
+          <button class="pg-thumb" type="button" data-pgbg="character" aria-pressed="false" aria-label="캐릭터"><img src="assets/illust-character.jpg" alt=""></button>
         </div>
-
       </div>
-    </div>
-    <div class="xp__shot shot" data-screen="control" data-shot="control" style="--iw:450" hidden>
-      <img class="shot__img" src="assets/apple-control-center.png" width="450" height="920" alt="리퀴드 글래스가 적용된 iPhone 제어 센터. 연결, 음악, 밝기와 음량 막대, 버튼들이 각각 유리 타일로 떠 있다.">
-    </div>
-    <div class="xp__shot shot" data-screen="notify" data-shot="notify" style="--iw:602" hidden>
-      <img class="shot__img" src="assets/apple-notifications.png" width="602" height="920" alt="리퀴드 글래스가 적용된 iPhone 잠금 화면. 시계 아래로 알림 카드 네 장이 유리로 쌓여 있다.">
-    </div>
-  </div>
-
-    <div class="xp__text" aria-live="polite">
-      <div class="xp__item" data-screen="tabbar">
-        <h3 class="xp__title">스크롤하면 작아지는 탭 바.</h3>
-        <p class="copy">사진을 아래로 스크롤해 보세요. 탭 바가 버튼 하나 크기로 줄어들어 화면을 비워 주고, 위로 올리면 다시 펼쳐집니다. <strong>사진을 누르면 크게 열리고</strong>, 위아래 유리 버튼 아래로 사진이 휘어 보입니다.</p>
+      <div class="pg-controls__group">
+        <p class="pg-controls__label" id="pg-variant-label">유리 종류</p>
+        <div class="chips" role="group" aria-labelledby="pg-variant-label">
+          <button class="chip" type="button" data-pgvariant="regular" aria-pressed="true">일반</button>
+          <button class="chip" type="button" data-pgvariant="clear" aria-pressed="false">투명</button>
+          <button class="chip" type="button" data-pgvariant="tinted" aria-pressed="false">색조</button>
+        </div>
       </div>
-      <div class="xp__item" data-screen="nav" hidden>
-        <h3 class="xp__title">콘텐츠 위에 떠 있는 버튼.</h3>
-        <p class="copy">막대 모양의 내비게이션 바 대신 유리 버튼만 떠 있습니다. 목록을 스크롤하면 앨범 아트와 곡 제목이 버튼 아래로 지나가고, 제목은 맨 위에 다시 나타납니다.</p>
-      </div>
-      <div class="xp__item" data-screen="control" hidden>
-        <h3 class="xp__title">타일마다 한 장의 유리.</h3>
-        <p class="copy">Apple이 공개한 실제 화면에 조작을 얹었습니다. <strong>버튼을 눌러 켜고 끄고, 밝기와 음량 막대를 위아래로 끌어 보세요.</strong> 각 타일이 저마다 떠 있는 유리 조각이고, 색은 켜진 버튼에만 들어갑니다.</p>
-      </div>
-      <div class="xp__item" data-screen="notify" hidden>
-        <h3 class="xp__title">겹쳐 쌓이는 알림.</h3>
-        <p class="copy">Apple이 공개한 실제 잠금 화면에 조작을 얹었습니다. <strong>알림을 눌러 펼치고, 아래 손전등 버튼을 켜 보세요.</strong> 펼친 알림과 버튼은 이 페이지의 리퀴드 글래스라서 뒤의 잠금 화면을 굴절시킵니다.</p>
+      <div class="pg-controls__group">
+        <p class="pg-controls__label" id="pg-adapt-label">적응형 색조</p>
+        <button class="switch" type="button" role="switch" id="pg-adapt" aria-checked="true" aria-labelledby="pg-adapt-label"><span class="switch__thumb"></span></button>
       </div>
     </div>
   </div>
@@ -891,7 +828,7 @@ el.style.setProperty('--angle', deg + 'deg');</code></pre>
       <li id="fn-2">프레임 속도는 이 페이지를 연 기기에서 <code>requestAnimationFrame</code> 호출 간격으로 잰 값이며, 기기 성능과 화면 주사율에 따라 달라집니다.</li>
       <li id="fn-3">굴절률은 노란 나트륨 빛(589nm) 기준의 대표값입니다. 물 1.33, 일반 판유리 약 1.52, 다이아몬드 2.42.</li>
       <li id="fn-4">레이어 구성, 스프링 곡선 <code>cubic-bezier(0.34, 1.56, 0.64, 1)</code>, 드래그 임계값과 탄성 범위는 velog의 「Apple Liquid Glass UI 패턴」 글을 참고했습니다.</li>
-      <li id="fn-5">Apple, iPhone, Liquid Glass는 Apple Inc.의 상표이며, 제어 센터와 잠금 화면 이미지는 Apple이 공개한 자료입니다. 이 페이지는 Apple과 관련이 없는 학습용 데모이며, Apple 제품 소개 페이지의 구성 방식을 참고해 만들었습니다.</li>
+      <li id="fn-5">Apple, iPhone, Liquid Glass는 Apple Inc.의 상표입니다. 이 페이지는 Apple과 관련이 없는 학습용 데모이며, Apple 제품 소개 페이지의 구성 방식을 참고해 만들었습니다.</li>
       <li id="fn-6">배경 일러스트의 저작권은 각 저작권자에게 있습니다. 【推しの子】 © 赤坂アカ×横槍メンゴ／集英社・【推しの子】製作委員会.</li>
     </ol>
     <nav class="breadcrumbs" aria-label="현재 위치">
