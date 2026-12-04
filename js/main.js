@@ -247,13 +247,51 @@
     });
   }
 
+  /* ---------- 재질: 굴절률 n에서 화면 값을 만듭니다 ----------
+     - 꺾이는 정도: 비스듬히 들어온 빛이 휘는 양은 대략 1 − 1/n에 비례 → 굴절 강도
+     - 색 갈라짐: (n − 1)/V, V는 아베수 → 색수차
+     - 정면 반사율: R₀ = ((n − 1)/(n + 1))² → 테두리 하이라이트
+     유리(n 1.52)일 때 각 유리의 원래 값이 나오도록 비율로 씁니다. */
+  const ABBE = [[1.333, 55.6], [1.52, 59], [2.417, 44]];
+  function abbe(n) {
+    if (n <= ABBE[0][0]) return ABBE[0][1];
+    for (let i = 1; i < ABBE.length; i++) {
+      const [n0, v0] = ABBE[i - 1];
+      const [n1, v1] = ABBE[i];
+      if (n <= n1) return v0 + ((v1 - v0) * (n - n0)) / (n1 - n0);
+    }
+    return ABBE[ABBE.length - 1][1];
+  }
+  function material(n) {
+    const dev = 1 - 1 / n;
+    const disp = (n - 1) / abbe(n);
+    const r0 = ((n - 1) / (n + 1)) ** 2;
+    const glass = { dev: 1 - 1 / 1.52, disp: 0.52 / 59, r0: (0.52 / 2.52) ** 2 };
+    return {
+      dev,
+      disp,
+      r0,
+      refraction: dev / glass.dev,
+      dispersion: disp / glass.disp,
+      highlight: Math.sqrt(r0 / glass.r0),
+    };
+  }
+
   /* ---------- 히어로: 끌 수 있는 렌즈 ---------- */
   function initHero() {
     const stage = $('#hero-stage');
     const lens = $('#hero-lens');
     const hint = $('#hero-hint');
     const tagline = $('.hero__tagline', stage);
-    LG.attach(lens, { refraction: 96, bezel: 36, blur: 0.4, dispersion: 0.55, saturation: 1.35, mirror: stage });
+    const LENS = { refraction: 96, dispersion: 0.55, hi: 0.62 };
+    const lensGlass = LG.attach(lens, { refraction: LENS.refraction, bezel: 36, blur: 0.4, dispersion: LENS.dispersion, saturation: 1.35, mirror: stage });
+    chipGroup($$('[data-hero-n]', stage), (b) => {
+      const m = material(+b.dataset.heroN);
+      lensGlass.set({ refraction: LENS.refraction * m.refraction, dispersion: Math.min(1, LENS.dispersion * m.dispersion) });
+      lens.style.setProperty('--g-hi', (LENS.hi * m.highlight).toFixed(2));
+      // 공기(n = 1)는 꺾이지 않으므로 흐림 대체 스타일도 걷어 내 완전히 투명하게 둡니다
+      lens.style.setProperty('--g-blur', m.dev > 0 ? '' : '0px');
+    });
     refreshOnShapeEnd(lens);
 
     const SHAPES = { capsule: [300, 150, 75], circle: [210, 210, 105], card: [330, 210, 46] };
@@ -558,7 +596,7 @@
 
     function update() {
       panel.style.borderRadius = inputs.radius.value + 'px';
-      panel.style.setProperty('--g-blur', Math.max(3, +inputs.blur.value * 2) + 'px');
+      panel.style.setProperty('--g-blur', (+inputs.refraction.value > 0 ? Math.max(3, +inputs.blur.value * 2) : +inputs.blur.value) + 'px');
       glass.set(read());
       outs.refraction.textContent = inputs.refraction.value;
       outs.bezel.textContent = inputs.bezel.value + 'px';
@@ -569,6 +607,33 @@
       if (showMap) mapImg.src = glass.mapURL;
     }
     keys.forEach((k) => inputs[k].addEventListener('input', update));
+
+    // 재질(굴절률)을 고르면 굴절 강도·색수차·테두리 반사를 물리 값에 맞춥니다
+    const nIn = $('#lab-n');
+    const nChips = $$('[data-lab-n]');
+    const LAB = { refraction: 100, dispersion: 27, hi: 0.6 };
+    function applyMaterial(n) {
+      const m = material(n);
+      inputs.refraction.value = Math.round(clamp(LAB.refraction * m.refraction, 0, 160));
+      inputs.dispersion.value = Math.round(clamp(LAB.dispersion * m.dispersion, 0, 100));
+      syncRange(inputs.refraction);
+      syncRange(inputs.dispersion);
+      panel.style.setProperty('--g-hi', Math.min(1.3, LAB.hi * m.highlight).toFixed(2));
+      $('#lab-n-val').textContent = n.toFixed(2);
+      $('#lab-fact-dev').textContent = m.dev.toFixed(2);
+      $('#lab-fact-r0').textContent = (m.r0 * 100).toFixed(1) + '%';
+      $('#lab-fact-disp').textContent = m.disp.toFixed(4);
+      pressWhere(nChips, (b) => Math.abs(+b.dataset.labN - n) < 0.006);
+      update();
+    }
+    nIn.addEventListener('input', () => applyMaterial(+nIn.value));
+    nChips.forEach((b) => b.addEventListener('click', () => {
+      nIn.value = b.dataset.labN;
+      syncRange(nIn);
+      applyMaterial(+b.dataset.labN);
+    }));
+    // 굴절 강도나 색수차를 직접 바꾸면 더 이상 그 재질이 아니므로 선택을 풉니다
+    ['refraction', 'dispersion'].forEach((k) => inputs[k].addEventListener('input', () => pressWhere(nChips, () => false)));
 
     const mover = movable(panel, stage);
     chipGroup($$('[data-labbg]'), (b) => setBg($('.bg', stage), b.dataset.labbg));
@@ -586,7 +651,7 @@
       rt = setTimeout(() => { mover.place(); update(); }, 150);
     });
 
-    update();
+    applyMaterial(+nIn.value);
     mover.center(0.42, 0.42);
   }
 
