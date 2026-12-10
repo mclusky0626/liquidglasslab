@@ -64,6 +64,12 @@
         <button class="chip" type="button" data-lens="circle" aria-pressed="false">원</button>
         <button class="chip" type="button" data-lens="card" aria-pressed="false">카드</button>
       </div>
+      <div class="chips chips--glass" role="group" aria-label="렌즈 재질">
+        <button class="chip" type="button" data-hero-n="1.000" aria-pressed="false">공기</button>
+        <button class="chip" type="button" data-hero-n="1.333" aria-pressed="false">물</button>
+        <button class="chip" type="button" data-hero-n="1.520" aria-pressed="true">유리</button>
+        <button class="chip" type="button" data-hero-n="2.417" aria-pressed="false">다이아몬드</button>
+      </div>
     </div>
   </div>
 </section>
@@ -279,6 +285,30 @@ el.style.setProperty('--angle', deg + 'deg');</code></pre>
       <button class="chip chip--toggle" type="button" id="lab-showmap" aria-pressed="false">변위 맵 보기</button>
     </div>
 
+    <div class="lab__material">
+      <div class="lab__material-head">
+        <h3>재질로 정하기</h3>
+        <p>굴절률 n을 고르면 굴절 강도, 색수차, 테두리 반사가 실제 물질의 값에 맞춰 바뀝니다.</p>
+      </div>
+      <div class="lab__material-pick">
+        <div class="chips" role="group" aria-label="재질">
+          <button class="chip" type="button" data-lab-n="1.000" aria-pressed="false">공기 1.00</button>
+          <button class="chip" type="button" data-lab-n="1.333" aria-pressed="false">물 1.33</button>
+          <button class="chip" type="button" data-lab-n="1.520" aria-pressed="true">유리 1.52</button>
+          <button class="chip" type="button" data-lab-n="2.417" aria-pressed="false">다이아몬드 2.42</button>
+        </div>
+        <div class="control">
+          <div class="control__head"><label for="lab-n">굴절률 n</label><output class="control__val" id="lab-n-val">1.52</output></div>
+          <input class="range" type="range" id="lab-n" min="1" max="2.5" step=".01" value="1.52">
+        </div>
+      </div>
+      <dl class="lab__facts">
+        <div><dt>빛이 꺾이는 정도 (1 − 1/n)</dt><dd id="lab-fact-dev">0.34</dd></div>
+        <div><dt>정면 반사율 R₀</dt><dd id="lab-fact-r0">4.3%</dd></div>
+        <div><dt>색 갈라짐 (n − 1)/V</dt><dd id="lab-fact-disp">0.0088</dd></div>
+      </dl>
+    </div>
+
     <div class="lab__controls">
       <div class="control">
         <div class="control__head"><label for="lab-refraction">굴절 강도</label><output class="control__val" id="lab-refraction-val">100</output></div>
@@ -289,8 +319,8 @@ el.style.setProperty('--angle', deg + 'deg');</code></pre>
         <input class="range" type="range" id="lab-bezel" min="4" max="80" value="36">
       </div>
       <div class="control">
-        <div class="control__head"><label for="lab-dispersion">색수차</label><output class="control__val" id="lab-dispersion-val">40%</output></div>
-        <input class="range" type="range" id="lab-dispersion" min="0" max="100" value="40">
+        <div class="control__head"><label for="lab-dispersion">색수차</label><output class="control__val" id="lab-dispersion-val">27%</output></div>
+        <input class="range" type="range" id="lab-dispersion" min="0" max="100" value="27">
       </div>
       <div class="control">
         <div class="control__head"><label for="lab-blur">흐림</label><output class="control__val" id="lab-blur-val">0.5px</output></div>
@@ -889,7 +919,7 @@ el.style.setProperty('--angle', deg + 'deg');</code></pre>
     <ol class="footnotes">
       <li id="fn-1">굴절 효과는 SVG 필터를 <code>backdrop-filter: url()</code>에 연결하는 방식이라 Chrome, Edge 등 Chromium 계열 브라우저에서만 동작합니다. Safari와 Firefox에서는 같은 요소에 <code>blur()</code>와 <code>saturate()</code>로 만든 대체 스타일이 자동으로 쓰입니다.</li>
       <li id="fn-2">프레임 속도는 이 페이지를 연 기기에서 <code>requestAnimationFrame</code> 호출 간격으로 잰 값이며, 기기 성능과 화면 주사율에 따라 달라집니다.</li>
-      <li id="fn-3">굴절률은 노란 나트륨 빛(589nm) 기준의 대표값입니다. 물 1.33, 일반 판유리 약 1.52, 다이아몬드 2.42.</li>
+      <li id="fn-3">굴절률은 노란 나트륨 빛(589nm) 기준의 대표값입니다. 물 1.33, 일반 판유리 약 1.52, 다이아몬드 2.42. 색 갈라짐에 쓴 아베수 V는 물 55.6, 판유리 59, 다이아몬드 44입니다. 굴절 실험실의 굴절 강도는 1 − 1/n에 비례하도록 맞췄으며, 화면 표현을 위한 근사입니다.</li>
       <li id="fn-4">레이어 구성, 스프링 곡선 <code>cubic-bezier(0.34, 1.56, 0.64, 1)</code>, 드래그 임계값과 탄성 범위는 velog의 「Apple Liquid Glass UI 패턴」 글을 참고했습니다.</li>
       <li id="fn-5">Apple, iPhone, Liquid Glass는 Apple Inc.의 상표이며, 제어 센터와 잠금 화면 이미지는 Apple이 공개한 자료입니다. 이 페이지는 Apple과 관련이 없는 학습용 데모이며, Apple 제품 소개 페이지의 구성 방식을 참고해 만들었습니다.</li>
       <li id="fn-6">배경 일러스트의 저작권은 각 저작권자에게 있습니다. 【推しの子】 © 赤坂アカ×横槍メンゴ／集英社・【推しの子】製作委員会.</li>
