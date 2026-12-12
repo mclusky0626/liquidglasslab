@@ -49,13 +49,21 @@ Chromium에서 주소 끝에 `?lg=mirror`를 붙이면 거울 방식을 시험�
 3. `backdrop-filter: url(#필터)`로 요소 뒤의 화면에 겁니다. 지원하지 않는 브라우저에서는 뒤쪽 요소의 복제본에 `filter: url(#필터)`를 겁니다.
 4. 그 위에 프레넬 그라데이션(`::before`), 원뿔형 테두리 링(`::after`), 포인터를 따라가는 방사형 조명을 겹칩니다.
 
+## 코딩 가이드 (`guide/`)
+
+실험실과 함께 배포되는 개발 문서 형식의 가이드입니다. 위쪽 탭으로 두 트랙을 오갑니다.
+
+- **HTML · CSS:** 흐린 판 → 테두리와 반사광 → 프레넬과 조명 → 변위 맵 → SVG 필터 굴절 → 색수차의 6단계. 단계마다 코드를 바로 고쳐 결과를 보는 실행 예제가 있고, Safari·Firefox 대응, 움직임, 접근성, 성능, 전체 코드까지 다룹니다.
+- **SwiftUI:** `glassEffect`, `Glass` 변형, 버튼 스타일, `GlassEffectContainer`, 모핑, `glassEffectUnion`, 탭 바, 툴바, 스크롤 가장자리, 배경 확장, UIKit, 하위 버전 대응, 접근성. API 선언과 사용 가능 버전은 Apple Developer 문서를 기준으로 썼고, 각 예제 옆의 미리보기는 웹으로 흉내 낸 근사입니다.
+
 ## 파일
 
 ```
-index.html      페이지 마크업
+index.html      실험실 페이지 마크업
 css/style.css   디자인 토큰, 유리 컴포넌트, 섹션 스타일
 js/glass.js     굴절 엔진 (변위 맵 생성 + SVG 필터 연결)
 js/main.js      섹션별 인터랙션
+guide/          코딩 가이드 (index.html, guide.css, guide.js)
 assets/         Apple 공식 화면 이미지, 배경 일러스트
 ```
 
