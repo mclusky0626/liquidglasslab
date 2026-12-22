@@ -26,6 +26,8 @@ python3 -m http.server 8000
 
 Chromium에서 주소 끝에 `?lg=mirror`를 붙이면 거울 방식을 시험해 볼 수 있습니다.
 
+거울 방식에서 WebKit은 복제본 안에 따로 합성되는 것(넘기는 칸, `backdrop-filter`, `will-change`, 애니메이션)이 있으면 필터를 건너뜁니다. 그래서 엔진이 복제본에서는 이것들을 모두 끄고 스크롤 위치만 옮깁니다. `overflow: hidden`인 칸을 스크립트로 넘긴다면 `data-scroll`을 붙여 주세요. 그 칸의 위치도 함께 옮깁니다.
+
 ## 유리 한 장은 네 겹
 
 ```

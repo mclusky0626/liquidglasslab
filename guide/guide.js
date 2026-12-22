@@ -287,6 +287,11 @@
     io.observe(iframe);
   }
 
+  // backdrop-filter에 건 SVG 필터를 그리지 못하는 브라우저에만 안내를 보여 줍니다
+  if (!(window.LiquidGlass && LiquidGlass.supported)) {
+    $$('[data-without="refraction"]').forEach((n) => { n.hidden = false; });
+  }
+
   /* ---------- 비교표 ---------- */
   const COMPARE = [
     ['바탕 유리', '<code>backdrop-filter: blur()</code> + <code>background-color</code>', '<a href="#swift-glasseffect"><code>.glassEffect()</code></a>'],

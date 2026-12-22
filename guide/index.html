@@ -360,6 +360,10 @@
     <li><code>feDisplacementMap</code><span>맵의 R·G 값만큼 배경 픽셀을 옮깁니다. <code>scale</code>이 굴절 강도이고, 가장자리에서는 그 절반인 30px 떨어진 곳을 가져옵니다.</span></li>
     <li><code>feColorMatrix</code><span>채도를 살짝 올려 맑은 유리 색을 냅니다.</span></li>
   </ol>
+  <aside class="callout callout--note" data-without="refraction" hidden>
+    <p class="callout__title">지금 브라우저에서는 흐림으로 보입니다</p>
+    <p>아래 결과는 <code>backdrop-filter</code>에 SVG 필터를 걸어 만들어서 Chrome과 Edge에서만 휘어 보입니다. 같은 필터를 다른 방법으로 거는 <a href="#web-fallback-mirror">거울 방식</a>의 결과는 지금 브라우저에서도 휩니다.</p>
+  </aside>
   <div class="pg" data-html="f-filter-html f-page-html f-glass-html" data-css="f-refract-css f-s2-css f-page-css" data-js="f-glass-js f-map-js f-apply-js" data-height="340" data-title="5단계 결과"></div>
 
   <h2 id="web-step5-notes">놓치기 쉬운 세 가지</h2>
@@ -393,6 +397,10 @@
     <ul class="meta"><li><code>&lt;feComposite&gt;</code></li><li><code>&lt;feComponentTransfer&gt;</code></li></ul>
   </header>
 
+  <aside class="callout callout--note" data-without="refraction" hidden>
+    <p class="callout__title">지금 브라우저에서는 흐림으로 보입니다</p>
+    <p>아래 결과는 <code>backdrop-filter</code>에 SVG 필터를 걸어 만들어서 Chrome과 Edge에서만 휘어 보입니다. 같은 필터를 다른 방법으로 거는 <a href="#web-fallback-mirror">거울 방식</a>의 결과는 지금 브라우저에서도 휩니다.</p>
+  </aside>
   <div class="pg" data-html="f-filter-tone-html f-page-html f-glass-html" data-css="f-refract-tone-css f-s2-css f-page-css" data-js="f-glass-js f-map-js f-apply-js" data-height="340" data-title="6단계 결과"></div>
 
   <h2 id="web-step6-mix">선명한 상과 번진 상 섞기</h2>
@@ -466,41 +474,20 @@
 
   <h2 id="web-fallback-mirror">2. 거울 방식</h2>
   <p>Safari와 Firefox도 일반 요소에 거는 <code>filter: url()</code>은 지원합니다. 그래서 유리 <em>뒤에 있는 요소를 복제해 유리 안에</em> 같은 위치로 깔고, 그 복제본에 굴절 필터를 겁니다. 화면에서는 유리가 뒤를 굴절시키는 것처럼 보입니다.</p>
-  <script type="text/plain" class="src" data-lang="javascript" data-file="mirror.js">
-    // glass: 유리 요소, source: 유리 뒤에 보이는 요소(배경 무대), filterId: 굴절 필터의 id
-    function mirror(glass, source, filterId) {
-      // 바깥 층은 둥근 모서리로 자르고, 안쪽 층에 필터를 겁니다.
-      // 한 층에 같이 걸면 모서리 밖 픽셀이 굴절되어 들어와 네모난 테두리가 생깁니다.
-      const clip = document.createElement('div');
-      const lens = document.createElement('div');
-      clip.style.cssText = 'position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden';
-      lens.style.cssText = `position:absolute;inset:0;filter:url(#${filterId})`;
+  <p>아래 결과는 어느 브라우저에서나 거울 방식으로 그립니다. 목록을 넘겨 보세요.</p>
+  <div class="pg" data-html="f-filter-tone-html f-page-html f-glass-html" data-css="f-mirror-css f-s2-css f-page-css" data-js="f-mirror-js f-glass-js f-map-js f-mirror-apply-js" data-tab="js" data-height="340" data-title="거울 방식 결과"></div>
 
-      const copy = source.cloneNode(true);
-      copy.querySelector('.glass')?.remove();          // 복제본 속 유리 자신은 지웁니다
-      copy.style.cssText += ';position:absolute;margin:0;pointer-events:none';
-      copy.style.width = source.offsetWidth + 'px';
-      copy.style.height = source.offsetHeight + 'px';
-
-      lens.append(copy);
-      clip.append(lens);
-      glass.prepend(clip);
-
-      // 유리가 움직이면 복제본을 반대로 옮겨 원본과 겹치게 합니다
-      function sync() {
-        const s = source.getBoundingClientRect();
-        const g = glass.getBoundingClientRect();
-        copy.style.transform = `translate(${s.left - g.left}px, ${s.top - g.top}px)`;
-        requestAnimationFrame(sync);
-      }
-      sync();
-    }
-  </script>
+  <h2 id="web-fallback-webkit">Safari에서 지킬 두 가지</h2>
+  <p>아이폰과 아이패드의 모든 브라우저가 쓰는 WebKit은 필터를 다루는 방법이 조금 다릅니다. 하나라도 빠지면 유리가 투명해지거나 굴절이 사라집니다.</p>
+  <dl class="defs">
+    <dt>거울마다 층 하나 <code>will-change: transform</code></dt><dd>WebKit은 <code>feImage</code>의 <code>x</code>·<code>y</code>를 요소가 아니라 그 요소가 속한 합성 층의 왼쪽 위에서 잽니다. 거울에 층을 따로 주면 두 기준이 같아집니다.</dd>
+    <dt>복제본은 한 장으로</dt><dd>복제본 안에 따로 합성되는 것(넘기는 칸, <code>backdrop-filter</code>, <code>will-change</code>, 애니메이션)이 있으면 WebKit은 필터를 건너뜁니다. 비추기만 하는 복제본이니 모두 끕니다. 넘기는 칸은 <code>overflow: hidden</code>으로 바꾸고 <code>scrollTop</code>만 옮깁니다.</dd>
+  </dl>
   <aside class="callout callout--warn">
     <p class="callout__title">알아 둘 점</p>
     <ul>
       <li>뒤쪽 내용을 통째로 복제하므로 무거운 페이지 전체가 아니라 작은 무대 영역에만 쓰세요.</li>
-      <li>뒤쪽 내용이 바뀌면(이미지 교체, 스크롤) 복제본도 맞춰 줘야 합니다. 실제 구현은 <code>MutationObserver</code>로 다시 복제하고 스크롤 위치도 옮깁니다.</li>
+      <li>뒤쪽 내용이 바뀌면(이미지 교체, 목록 추가) 복제본도 다시 만들어야 합니다. <code>MutationObserver</code>로 알아챌 수 있습니다.</li>
       <li>복제본 안의 <code>id</code>는 지워야 페이지에 같은 id가 두 개 생기지 않습니다.</li>
     </ul>
   </aside>
@@ -1987,6 +1974,83 @@
     mapImage.setAttribute('href', makeDisplacementMap(width, height, radius, 16));
     glass.classList.add('is-refractive');
   }
+</script>
+
+<script type="text/plain" id="f-mirror-css">
+  /* 거울: 뒤 화면의 복제본을 유리 안에 깔고, 그 복제본에 필터를 겁니다 */
+  .glass.is-mirror {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: transparent;
+  }
+  .mirror {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    will-change: transform; /* Safari: 거울마다 층을 하나씩 줍니다 */
+  }
+  .mirror__lens {
+    position: absolute;
+    inset: 0;
+    background: #fff; /* 페이지 바탕색 */
+    filter: url(#liquid-glass);
+  }
+  /* Safari: 복제본 안에 따로 합성되는 것이 있으면 필터를 건너뛰므로 모두 끕니다 */
+  .mirror__lens * {
+    animation: none !important;
+    will-change: auto !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+</script>
+
+<script type="text/plain" id="f-mirror-js">
+  // source: 유리 뒤에 보이는 요소. 복제해서 유리 안에 깔고 굴절시킵니다
+  function mirror(glass, source) {
+    // 바깥 층은 둥근 모서리로 자르고, 안쪽 층에 필터를 겁니다.
+    // 한 층에 같이 걸면 모서리 밖 픽셀이 굴절되어 들어와 네모난 테두리가 생깁니다
+    const clip = document.createElement('div');
+    const lens = document.createElement('div');
+    clip.className = 'mirror';
+    lens.className = 'mirror__lens';
+    clip.setAttribute('aria-hidden', 'true');
+
+    const copy = source.cloneNode(true);
+    copy.inert = true;
+    copy.querySelector('.glass')?.remove(); // 유리가 source 안에 있다면 자기 자신은 뺍니다
+    copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    copy.style.cssText += '; position: absolute; left: 0; top: 0; margin: 0;';
+
+    lens.append(copy);
+    clip.append(lens);
+    glass.prepend(clip);
+    glass.classList.add('is-mirror');
+
+    // 목록이나 유리가 움직이면 복제본을 그만큼 옮겨 원본과 겹치게 합니다
+    function sync() {
+      const s = source.getBoundingClientRect();
+      const g = glass.getBoundingClientRect();
+      copy.style.width = s.width + 'px';
+      copy.style.transform = `translate(${s.left - g.left}px, ${s.top - g.top}px)`;
+      requestAnimationFrame(sync);
+    }
+    sync();
+  }
+</script>
+
+<script type="text/plain" id="f-mirror-apply-js">
+  const width = glass.offsetWidth;
+  const height = glass.offsetHeight;
+  const radius = parseFloat(getComputedStyle(glass).borderTopLeftRadius);
+  const mapImage = document.getElementById('glass-map');
+  mapImage.setAttribute('width', width);
+  mapImage.setAttribute('height', height);
+  mapImage.setAttribute('href', makeDisplacementMap(width, height, radius, 16));
+
+  mirror(glass, document.querySelector('main'));
 </script>
 
 <script type="text/plain" id="f-drag-css">

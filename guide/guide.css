@@ -668,7 +668,7 @@ td.no { color: var(--fg-3); }
   background: var(--code-bg);
   overflow: hidden;
 }
-.pg__preview { position: relative; border-bottom: 1px solid var(--code-line); background: #0d0d14; }
+.pg__preview { position: relative; border-bottom: 1px solid var(--code-line); background: #fff; }
 .pg__previewbar {
   position: absolute;
   top: 10px;
@@ -697,7 +697,7 @@ td.no { color: var(--fg-3); }
 }
 .pg__rerun { cursor: pointer; }
 .pg__rerun svg { width: 13px; height: 13px; }
-.pg iframe { display: block; width: 100%; height: var(--pg-h, 300px); border: 0; background: #0d0d14; }
+.pg iframe { display: block; width: 100%; height: var(--pg-h, 300px); border: 0; background: #fff; }
 .pg__bar {
   display: flex;
   align-items: center;

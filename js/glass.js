@@ -241,6 +241,15 @@
     rippleURL = canvas.toDataURL('image/png');
     return rippleURL;
   }
+  // 거울 속 그림을 계산하는 배율. 필터는 픽셀 수만큼 시간이 들고 WebKit은 대부분을 CPU로 계산합니다.
+  // 유리 속 그림은 굴절시키기 전에 이미 blur만큼 흐리므로, 1pt에 1.5픽셀만 있으면 3배 화면에서도 차이가 보이지 않습니다.
+  // 렌즈를 이 배율로 줄여 그린 뒤 원래 크기로 늘립니다. 거의 흐리지 않는 유리(blur 0.6 미만)는 제 해상도로 그립니다
+  const lensScale = (o) => (o.blur < 0.6 ? 1 : Math.min(1, Math.max(0.5, 1.5 / (global.devicePixelRatio || 1))));
+  const shrink = (o, k) => (k === 1 ? o : Object.assign({}, o, {
+    refraction: o.refraction * k,
+    blur: +(o.blur * k).toFixed(3),
+    soft: o.soft && [o.soft[0] * k, o.soft[1], o.soft[2]],
+  }));
   const rippleSlots = (o) => (o.ripple ? Math.max(1, Math.min(4, (o.ripple && o.ripple.slots) || 3)) : 0);
 
   /** 필터 안에 들어갈 프리미티브 목록. pretty=true면 사람이 읽기 좋게 줄을 나눕니다. */
@@ -411,6 +420,7 @@
       this.mapURL = '';
       this.size = { w: 0, h: 0, r: 0, bezel: 0 };
       this._raf = 0;
+      this.k = 1; // 거울 속 그림의 배율
       this._ripples = [];
       this._active = [];
       this._rippleRaf = 0;
@@ -470,6 +480,21 @@
       }
     }
 
+    // 렌즈의 배율을 정하고 틀을 맞춥니다. 크기는 %라서 유리가 늘고 줄 때 저절로 따라갑니다
+    fitLens() {
+      const k = this.mirrorLens && mirrorSupported ? lensScale(this.opts) : 1;
+      if (k === this.k) return k;
+      this.k = k;
+      this._pillKey = '';
+      this._mirrorPos = '';
+      if (this.mirrorLens) {
+        Object.assign(this.mirrorLens.style, k === 1
+          ? { right: '', bottom: '', width: '', height: '', transform: '', transformOrigin: '' }
+          : { right: 'auto', bottom: 'auto', width: k * 100 + '%', height: k * 100 + '%', transform: `scale(${1 / k})`, transformOrigin: '0 0' });
+      }
+      return k;
+    }
+
     buildMirror() {
       // 바깥 span이 둥근 모서리로 자르고, 안쪽 span에 필터를 겁니다.
       // 같은 요소에 걸면 모서리 밖 픽셀이 굴절되어 들어와 네모난 가장자리가 생깁니다.
@@ -484,6 +509,7 @@
       this.el.prepend(wrap);
       this.mirrorWrap = wrap;
       this.mirrorLens = lens;
+      this.fitLens();
       this.reclone();
 
       this.watchMirror();
@@ -545,9 +571,11 @@
         width: src.offsetWidth + 'px',
         height: src.offsetHeight + 'px',
         transform: 'none',
+        transformOrigin: '0 0',
         pointerEvents: 'none',
-        backgroundColor: backing(src),
       });
+      const under = backing(src);
+      if (under) clone.style.backgroundColor = under;
       this.mirrorLens.replaceChildren(clone);
       this.mirrorClone = clone;
       this._mirrorPos = '';
@@ -580,7 +608,7 @@
       const pos = dx.toFixed(1) + ',' + dy.toFixed(1);
       if (pos !== this._mirrorPos) {
         this._mirrorPos = pos;
-        this.mirrorClone.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+        this.mirrorClone.style.transform = (this.k === 1 ? '' : `scale(${this.k}) `) + `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
       }
       if (src.offsetWidth + 'px' !== this.mirrorClone.style.width) {
         this.mirrorClone.style.width = src.offsetWidth + 'px';
@@ -682,15 +710,16 @@
         const t = Math.max(0, Math.min(1, (now - rp.t0) / rp.dur));
         const R = 4 + (rp.reach - 4) * (1 - Math.pow(1 - t, 1.7));
         if (rp.slot >= 0) {
+          const k = this.k;
           const img = this.filter.querySelector(`[result="rpi${rp.slot}"]`);
           const disp = this.filter.querySelector(`[result="rp${rp.slot}"]`);
           if (img && disp) {
             const on = t < 1;
-            img.setAttribute('x', on ? (rp.x - R).toFixed(1) : '-4');
-            img.setAttribute('y', on ? (rp.y - R).toFixed(1) : '-4');
-            img.setAttribute('width', on ? (2 * R).toFixed(1) : '1');
-            img.setAttribute('height', on ? (2 * R).toFixed(1) : '1');
-            disp.setAttribute('scale', on ? (rp.amp * Math.pow(1 - t, 1.25) * Math.min(1, t * 12)).toFixed(2) : '0');
+            img.setAttribute('x', on ? ((rp.x - R) * k).toFixed(1) : '-4');
+            img.setAttribute('y', on ? ((rp.y - R) * k).toFixed(1) : '-4');
+            img.setAttribute('width', on ? (2 * R * k).toFixed(1) : '1');
+            img.setAttribute('height', on ? (2 * R * k).toFixed(1) : '1');
+            disp.setAttribute('scale', on ? (k * rp.amp * Math.pow(1 - t, 1.25) * Math.min(1, t * 12)).toFixed(2) : '0');
           }
         }
         if (rp.ring) {
@@ -720,15 +749,16 @@
       const w = Math.round(el.offsetWidth);
       const h = Math.round(el.offsetHeight);
       if (!w || !h) return;
-      if (this.opts.pill) { this.renderPill(w, h); return; }
+      const k = this.fitLens();
+      if (this.opts.pill) { this.renderPill(w, h, k); return; }
       const r = readRadius(el, w, h);
       const bezel = Math.min(this.opts.bezel, Math.min(w, h) / 2);
       this.size = { w, h, r, bezel };
       this.mapURL = getMap(w, h, r, bezel);
-      this.filter.innerHTML = primitives(this.opts, w, h, this.mapURL, false);
+      this.filter.innerHTML = primitives(shrink(this.opts, k), w * k, h * k, this.mapURL, false);
     }
 
-    renderPill(w, h) {
+    renderPill(w, h, k) {
       const { bezel, refraction, blur, dispersion, saturation } = this.opts;
       // 비율은 처음 크기에서 정해 두고, 크기가 변해도 바꾸지 않습니다
       if (!this._pillRatio || this._pillBezel !== bezel) {
@@ -741,15 +771,15 @@
       this.mapURL = maps.left;
       if (key !== this._pillKey) {
         this._pillKey = key;
-        this.filter.innerHTML = primitives(this.opts, w, h, maps, false);
-        this._slices = ['left', 'mid', 'right'].map((k) => [k, this.filter.querySelector(`[result="${k}"]`)]);
+        this.filter.innerHTML = primitives(shrink(this.opts, k), w * k, h * k, maps, false);
+        this._slices = ['left', 'mid', 'right'].map((part) => [part, this.filter.querySelector(`[result="${part}"]`)]);
         return;
       }
-      const at = pillSlices(w, h);
-      for (const [k, n] of this._slices) {
-        n.setAttribute('x', at[k][0]);
-        n.setAttribute('width', at[k][1]);
-        n.setAttribute('height', h);
+      const at = pillSlices(w * k, h * k);
+      for (const [part, n] of this._slices) {
+        n.setAttribute('x', at[part][0]);
+        n.setAttribute('width', at[part][1]);
+        n.setAttribute('height', h * k);
       }
     }
 
