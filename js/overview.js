@@ -184,16 +184,6 @@
       tagPage.style.transform = `translate(${b[0].toFixed(1)}px, ${b[1].toFixed(1)}px)`;
     };
 
-    // 포인터를 따라 아주 조금 기웁니다
-    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      stage.addEventListener('pointermove', (e) => {
-        if (phone.active || phone.grade || phone._grab || phone._run || reduced() || phone.isFlat || !phone.isFront) return;
-        const r = stage.getBoundingClientRect();
-        const i = phone.opts.idle;
-        phone.pose({ yaw: i.yaw + ((e.clientX - r.left) / r.width - 0.6) * 9, pitch: i.pitch + ((e.clientY - r.top) / r.height - 0.5) * 5 });
-      });
-    }
-
     /* 단추 */
     const bDemo = $('#demo');
     const bQuit = $('#quit');

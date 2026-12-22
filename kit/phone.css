@@ -32,6 +32,7 @@
 .p3d__shadow { position: absolute; left: 0; top: 0; width: 375px; height: 812px; transform-origin: 0 0; pointer-events: none; opacity: .2; will-change: transform; }
 .p3d__shadow canvas { position: absolute; left: -132px; top: -132px; width: 639px; height: 1076px; }
 
-/* 느린 기기에서 움직이는 동안만: 굴절 대신 흐린 유리 (kit/phone.js의 beat) */
-.p3d.is-light .gk:not(.lg-mirror-on, .lg-mirror *) { -webkit-backdrop-filter: blur(6px) saturate(1.7) !important; backdrop-filter: blur(6px) saturate(1.7) !important; }
-.p3d.is-light .gk:not(.lg-mirror-on, .lg-mirror *)::before { background: color-mix(in srgb, var(--g-face) calc(var(--g-flat) * 100%), transparent); transition: none; }
+/* 움직이는 동안에는 유리 필터를 끄고 면을 거의 불투명하게 둡니다 (kit/phone.js의 beat).
+   멈추면 필터가 먼저 걸리고, 그 위의 면이 서서히 걷힙니다 */
+.p3d.is-moving .gk:not(.lg-mirror-on, .lg-mirror *) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.p3d.is-moving .gk:not(.lg-mirror-on, .lg-mirror *)::before { background: color-mix(in srgb, var(--g-face) 93%, transparent); transition: none; }

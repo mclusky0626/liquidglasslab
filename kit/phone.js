@@ -141,7 +141,7 @@
       this.now = Object.assign({}, this.opts.idle);
       this.to = Object.assign({}, this.opts.idle);
       this.vel = {};
-      this.grade = 0;  // 이 기기에서 낮춘 품질: 0 그대로 · 1 몸체 해상도 · 2 움직일 때 유리까지
+      this.grade = 0;  // 이 기기에서 낮춘 품질: 0 그대로 · 1과 2는 몸체 해상도를 낮춤
       this._late = 0;
       this.active = false;
       host.classList.add('p3d');
@@ -246,7 +246,7 @@
        캔버스 크기를 바꾸는 순간 WebKit은 몸체를 한 장면 비우므로, 낮춘 해상도는 되돌리지 않습니다. */
     resolve(force) {
       const full = Math.min(2, global.devicePixelRatio || 1, Math.sqrt(5e6 / (this.w * this.h)));
-      const k = this.grade ? Math.min(1.25, full) : full;
+      const k = Math.min(full, [2, 1.25, 1][this.grade]);
       if (!force && k === this._ratio) return;
       this._ratio = k;
       this.gl.setPixelRatio(k);
@@ -263,15 +263,16 @@
         this._late = Math.max(0, this._late + (gap > 26 ? 1 : -0.5));
         if (this._late >= 8 && this.grade < 2) { this.grade++; this._late = 0; }
       }
+      // 기울기가 바뀔 때마다 유리 뒤를 다시 굴절시키는 것이 가장 비쌉니다. 움직이는 동안에는 필터를 끄고, 멈추면 되돌립니다.
       // 거울 방식(Safari · Firefox)의 유리는 돌아가는 동안 다시 계산되지 않으므로 그대로 둡니다
-      this.host.classList.toggle('is-light', !!this._moving && this.grade > 1 && global.LiquidGlass.supported);
+      this.host.classList.toggle('is-moving', !!this._moving && global.LiquidGlass.supported);
       this.resolve();
       clearTimeout(this._rest);
       this._rest = setTimeout(() => {
         if (!this._moving) return;
         this._moving = false;
         this._beat = 0;
-        this.host.classList.remove('is-light');
+        this.host.classList.remove('is-moving');
       }, clamp(gap * 2.5, 300, 1200)); // 프레임이 느릴수록 멈췄는지 더 기다려 봅니다
     }
 
@@ -302,6 +303,7 @@
 
     run() {
       if (this._raf) return;
+      this._beat = performance.now(); // 첫 프레임부터 움직이는 것으로 칩니다
       let last = 0;
       const step = (t) => {
         const dt = last ? Math.min(0.034, (t - last) / 1000) : 1 / 60;
@@ -343,7 +345,10 @@
       const [a, b, c] = [project(m, 0, 0), project(m, PT.w, 0), project(m, 0, PT.h)];
       this.isFront = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0;
       // 거울 방식의 유리는 visibility만 꺼서는 필터 자국이 남으므로 투명도도 함께 내립니다
-      this.plane.style.visibility = this.isFront ? '' : 'hidden';
+      // Chromium에서는 visibility를 끄면 앞으로 돌아올 때 앱을 통째로 다시 그리느라 멈칫합니다. 투명하게만 두고 누를 수 없게 합니다
+      if (global.LiquidGlass.supported) {
+        if (this.plane.inert === this.isFront) this.plane.inert = !this.isFront;
+      } else this.plane.style.visibility = this.isFront ? '' : 'hidden';
       this.plane.style.opacity = this.isFront ? '' : '0';
       this.shadow.style.transform = css(shifted(planeMatrix(p, w, h, -0.035), sx, sy + 0.012 * (h / VIEW) * p.zoom));
       this.paintFloat(p, sx, sy);
@@ -414,6 +419,7 @@
     async spin(f) {
       if (this.isFlat || reduced()) return;
       const from = this.now.yaw;
+      this._beat = performance.now();
       const turn = (a, b, ms) => f.tween(ms, (t) => {
         this.now.yaw = this.to.yaw = from + a + (b - a) * t;
         this.vel.yaw = 0;
