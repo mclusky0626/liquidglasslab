@@ -242,9 +242,9 @@
     return rippleURL;
   }
   // 거울 속 그림을 계산하는 배율. 필터는 픽셀 수만큼 시간이 들고 WebKit은 대부분을 CPU로 계산합니다.
-  // 유리 속 그림은 굴절시키기 전에 이미 blur만큼 흐리므로, 1pt에 1.5픽셀만 있으면 3배 화면에서도 차이가 보이지 않습니다.
-  // 렌즈를 이 배율로 줄여 그린 뒤 원래 크기로 늘립니다. 거의 흐리지 않는 유리(blur 0.6 미만)는 제 해상도로 그립니다
-  const lensScale = (o) => (o.blur < 0.6 ? 1 : Math.min(1, Math.max(0.5, 1.5 / (global.devicePixelRatio || 1))));
+  // 유리 속 그림은 굴절시키기 전에 이미 blur만큼 흐리므로 1pt에 1.5픽셀, 거의 흐리지 않는 유리(blur 0.6 미만)도
+  // 2픽셀이면 3배 화면에서 차이를 알아보기 어렵습니다. 렌즈를 이 배율로 줄여 그린 뒤 원래 크기로 늘립니다
+  const lensScale = (o) => Math.min(1, Math.max(0.5, (o.blur < 0.6 ? 2 : 1.5) / (global.devicePixelRatio || 1)));
   const shrink = (o, k) => (k === 1 ? o : Object.assign({}, o, {
     refraction: o.refraction * k,
     blur: +(o.blur * k).toFixed(3),
@@ -257,20 +257,24 @@
     const S = +o.refraction.toFixed(1);
     const nl = pretty ? '\n  ' : '';
     const out = [];
-    // 파동: 회색(128)을 깔고 그 위에 물결 맵을 얹어, 물결 밖은 움직이지 않게 합니다
-    let src = 'SourceGraphic';
+    // 파동: 회색(128)을 깔고 그 위에 물결 맵을 얹어, 물결 밖은 움직이지 않게 합니다.
+    // 쉬는 칸은 만들어만 두고 사슬에 잇지 않습니다. 이어지지 않은 단계는 브라우저가 계산하지 않습니다 (잇는 일은 linkRipples)
     const slots = rippleSlots(o);
     if (slots) {
       out.push('<feFlood flood-color="#808080" flood-opacity="1" result="rpn"/>');
       for (let i = 0; i < slots; i++) {
-        out.push(`<feImage href="${rippleMap()}" x="-4" y="-4" width="1" height="1" preserveAspectRatio="none" result="rpi${i}"/>`);
+        out.push(`<feImage href="${rippleMap()}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="rpi${i}"/>`);
         out.push(`<feMerge result="rpm${i}"><feMergeNode in="rpn"/><feMergeNode in="rpi${i}"/></feMerge>`);
-        out.push(`<feDisplacementMap in="${src}" in2="rpm${i}" scale="0" xChannelSelector="R" yChannelSelector="G" result="rp${i}"/>`);
-        src = 'rp' + i;
+        out.push(`<feDisplacementMap in="SourceGraphic" in2="rpm${i}" scale="0" xChannelSelector="R" yChannelSelector="G" result="rp${i}"/>`);
       }
     }
-    out.push(`<feGaussianBlur in="${src}" stdDeviation="${o.blur}" edgeMode="duplicate" result="blur"/>`);
-    if (o.pill) {
+    out.push(`<feGaussianBlur in="SourceGraphic" stdDeviation="${o.blur}" edgeMode="duplicate" result="blur"/>`);
+    // 굴절 없이 물결만 퍼지는 유리(수면 같은 것)는 렌즈 맵이 필요 없습니다
+    const flat = slots > 0 && S <= 0 && !o.pill;
+    if (flat && !o.soft && !o.tone && o.saturation === 1) return (pretty ? '  ' : '') + out.join(nl);
+    if (flat) {
+      /* 흐린 상을 그대로 씁니다 */
+    } else if (o.pill) {
       const at = pillSlices(w, h);
       out.push('<feFlood flood-color="#808080" flood-opacity="1" result="flat"/>');
       for (const k of ['mid', 'left', 'right']) {
@@ -280,7 +284,9 @@
     } else {
       out.push(`<feImage href="${href}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>`);
     }
-    if (o.dispersion > 0 && S > 0) {
+    if (flat) {
+      /* 밀어낼 것이 없습니다 */
+    } else if (o.dispersion > 0 && S > 0) {
       const spread = o.dispersion * 0.18;
       for (const [n, dir, matrix] of CHANNELS) {
         const scale = (S * (1 + dir * spread)).toFixed(1);
@@ -295,13 +301,13 @@
     // 번짐: 또렷한 상과 넓게 흐린 상을 섞습니다. soft = [흐림 반경, 어두운 곳에서 또렷한 상의 비율, 흰 곳에서의 비율]
     // 흰 화면 위의 검은 글자는 옅어지고, 색이 있는 곳에서는 무늬가 살아 있습니다.
     // 흐린 상은 가장자리에서 투명해지므로 불투명도를 1로 되돌려 색만 남깁니다
-    let mixed = 'refract';
+    let mixed = flat ? 'blur' : 'refract';
     if (o.soft) {
       const [radius, dark, light] = o.soft;
       const k = (v) => +v.toFixed(3);
-      out.push(`<feGaussianBlur in="refract" stdDeviation="${radius}" result="wide"/>`);
+      out.push(`<feGaussianBlur in="${mixed}" stdDeviation="${radius}" result="wide"/>`);
       out.push('<feComponentTransfer in="wide" result="soft"><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer>');
-      out.push(`<feComposite in="refract" in2="soft" operator="arithmetic" k1="${k(light - dark)}" k2="${k(dark)}" k3="${k(1 - light)}" k4="0" result="mixed"/>`);
+      out.push(`<feComposite in="${mixed}" in2="soft" operator="arithmetic" k1="${k(light - dark)}" k2="${k(dark)}" k3="${k(1 - light)}" k4="0" result="mixed"/>`);
       mixed = 'mixed';
     }
     // 톤 곡선: 뒤가 어둡든 밝든 유리 위의 글자가 읽히도록 밝기 범위를 좁힙니다 (채널별 표, 0→1을 고르게 나눈 값).
@@ -312,6 +318,40 @@
     }
     out.push(`<feColorMatrix in="${mixed}" type="saturate" values="${o.saturation}"/>`);
     return (pretty ? '  ' : '') + out.join(nl);
+  }
+
+  // 짜임이 같으면 값만 옮겨 적습니다. feImage를 새로 만들면 맵을 다시 읽는 동안 유리가 깜빡일 수 있습니다.
+  // <template> 안에서는 그림을 불러오지 않으므로 견줘 보는 데에는 비용이 들지 않습니다
+  function write(filter, markup) {
+    const draft = document.createElement('template');
+    draft.innerHTML = '<svg>' + markup + '</svg>';
+    const now = Array.from(filter.querySelectorAll('*'));
+    const next = Array.from(draft.content.firstChild.querySelectorAll('*'));
+    const name = (n) => n.localName + '#' + n.getAttribute('result');
+    if (now.length !== next.length || now.some((n, i) => name(n) !== name(next[i]))) {
+      filter.innerHTML = markup;
+      return;
+    }
+    now.forEach((n, i) => {
+      for (const { name: key, value } of Array.from(next[i].attributes)) if (n.getAttribute(key) !== value) n.setAttribute(key, value);
+    });
+  }
+
+  // 맵 그림을 다 읽은 뒤에 일을 이어 갑니다. WebKit은 feImage의 그림을 읽는 동안 필터 전체를 건너뛰므로,
+  // 먼저 갈아 끼우면 크기나 베젤이 바뀔 때마다 유리가 깜빡입니다. 그림을 붙들고 있어야 feImage가 읽어 둔 것을 바로 씁니다
+  const loaded = new Map();
+  function whenLoaded(url, done) {
+    let img = loaded.get(url);
+    loaded.delete(url);
+    if (!img) {
+      img = new Image();
+      img.src = url;
+    }
+    loaded.set(url, img);
+    if (loaded.size > 12) loaded.delete(loaded.keys().next().value);
+    if (img.complete) { done(); return; }
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
   }
 
   /* ---------- 거울 방식 (Safari · Firefox) ---------- */
@@ -421,6 +461,8 @@
       this.size = { w: 0, h: 0, r: 0, bezel: 0 };
       this._raf = 0;
       this.k = 1; // 거울 속 그림의 배율
+      this._turn = 0; // 필터를 고쳐 적은 차례
+      this._shown = 0;
       this._ripples = [];
       this._active = [];
       this._rippleRaf = 0;
@@ -478,6 +520,14 @@
         this.mirrorWrap.hidden = mode !== 'mirror';
         if (mode === 'mirror') this.syncMirror();
       }
+    }
+
+    // WebKit은 필터 안의 값이 바뀌어도 한 번 만든 필터를 계속 씁니다.
+    // 필터의 이름을 바꾸고 그 이름으로 다시 가리키면 바뀐 값으로 새로 만듭니다
+    refresh() {
+      if (!this.mirrorLens || supported) return;
+      this.filter.id = this.id + ((this._flip = !this._flip) ? 'b' : '');
+      this.mirrorLens.style.filter = `url(#${this.filter.id})`;
     }
 
     // 렌즈의 배율을 정하고 틀을 맞춥니다. 크기는 %라서 유리가 늘고 줄 때 저절로 따라갑니다
@@ -678,7 +728,7 @@
         this._ripples[slot] = rp;
       }
       if (cfg.ring) rp.ring = this.rippleRing();
-      (this._active || (this._active = [])).push(rp);
+      this._active.push(rp);
       if (cfg.bounce && el.animate) {
         el.animate([{ scale: '1' }, { scale: '1.035' }, { scale: '0.992' }, { scale: '1' }], { duration: 620, easing: 'cubic-bezier(.3, .7, .4, 1)' });
       }
@@ -704,7 +754,28 @@
 
     rippleStep(now) {
       this._rippleRaf = 0;
-      let live = false;
+      this.drawRipples(now);
+      this._active = this._active.filter((rp) => !rp.done);
+      if (this._active.length) this._rippleRaf = requestAnimationFrame((t) => this.rippleStep(t));
+      else this.apply();
+    }
+
+    // 퍼지는 물결만 차례로 잇습니다. 쉬는 칸은 사슬에서 빠져 있어 아무 비용도 들지 않습니다
+    linkRipples() {
+      const link = (name, src) => {
+        const n = this.filter.querySelector(`[result="${name}"]`);
+        if (n && n.getAttribute('in') !== src) n.setAttribute('in', src);
+      };
+      let src = 'SourceGraphic';
+      this._ripples.forEach((rp, i) => {
+        if (!rp) return;
+        link('rp' + i, src);
+        src = 'rp' + i;
+      });
+      link('blur', src);
+    }
+
+    drawRipples(now) {
       for (const rp of this._active) {
         // 프레임 시각이 누른 시각보다 살짝 이를 수 있어 0 아래로 내려가지 않게 막습니다
         const t = Math.max(0, Math.min(1, (now - rp.t0) / rp.dur));
@@ -715,8 +786,9 @@
           const disp = this.filter.querySelector(`[result="rp${rp.slot}"]`);
           if (img && disp) {
             const on = t < 1;
-            img.setAttribute('x', on ? ((rp.x - R) * k).toFixed(1) : '-4');
-            img.setAttribute('y', on ? ((rp.y - R) * k).toFixed(1) : '-4');
+            // 쉬는 자리도 유리 안쪽이어야 합니다. 유리 밖에 두면 WebKit이 필터 전체를 건너뜁니다
+            img.setAttribute('x', on ? ((rp.x - R) * k).toFixed(1) : '0');
+            img.setAttribute('y', on ? ((rp.y - R) * k).toFixed(1) : '0');
             img.setAttribute('width', on ? (2 * R * k).toFixed(1) : '1');
             img.setAttribute('height', on ? (2 * R * k).toFixed(1) : '1');
             disp.setAttribute('scale', on ? (k * rp.amp * Math.pow(1 - t, 1.25) * Math.min(1, t * 12)).toFixed(2) : '0');
@@ -735,13 +807,10 @@
           rp.done = true;
           if (rp.ring) rp.ring.remove();
           if (rp.slot >= 0 && this._ripples[rp.slot] === rp) this._ripples[rp.slot] = null;
-        } else {
-          live = true;
         }
       }
-      this._active = this._active.filter((r) => !r.done);
-      if (live) this._rippleRaf = requestAnimationFrame((t) => this.rippleStep(t));
-      else this.apply();
+      this.linkRipples();
+      this.refresh();
     }
 
     render() {
@@ -755,7 +824,23 @@
       const bezel = Math.min(this.opts.bezel, Math.min(w, h) / 2);
       this.size = { w, h, r, bezel };
       this.mapURL = getMap(w, h, r, bezel);
-      this.filter.innerHTML = primitives(shrink(this.opts, k), w * k, h * k, this.mapURL, false);
+      this.swap(this.mapURL, primitives(shrink(this.opts, k), w * k, h * k, this.mapURL, false));
+    }
+
+    // 맵이 준비되는 대로 필터를 고쳐 적습니다. 처음 한 번은 보여 줄 것이 없으니 기다리지 않습니다
+    swap(url, markup, after) {
+      const turn = ++this._turn;
+      const run = () => {
+        if (turn < this._shown) return; // 더 나중 것이 먼저 준비되었으면 그쪽을 둡니다
+        this._shown = turn;
+        write(this.filter, markup);
+        if (after) after();
+        // 퍼지던 물결이 있으면 이어서 그립니다
+        if (this._active.length) this.drawRipples(performance.now());
+        else this.refresh();
+      };
+      if (supported || !this._shown) run();
+      else whenLoaded(url, run);
     }
 
     renderPill(w, h, k) {
@@ -769,18 +854,24 @@
       const key = [this._pillRatio.toFixed(2), refraction, blur, dispersion, saturation, this.opts.tone, this.opts.soft].join('|');
       const maps = pillMaps(this._pillRatio);
       this.mapURL = maps.left;
+      const place = () => {
+        const at = pillSlices(this.size.w * this.k, this.size.h * this.k);
+        for (const [part, n] of this._slices) {
+          n.setAttribute('x', at[part][0]);
+          n.setAttribute('width', at[part][1]);
+          n.setAttribute('height', this.size.h * this.k);
+        }
+      };
       if (key !== this._pillKey) {
         this._pillKey = key;
-        this.filter.innerHTML = primitives(shrink(this.opts, k), w * k, h * k, maps, false);
-        this._slices = ['left', 'mid', 'right'].map((part) => [part, this.filter.querySelector(`[result="${part}"]`)]);
+        this.swap(maps.left, primitives(shrink(this.opts, k), w * k, h * k, maps, false), () => {
+          this._slices = ['left', 'mid', 'right'].map((part) => [part, this.filter.querySelector(`[result="${part}"]`)]);
+          place(); // 기다리는 동안 크기가 바뀌었을 수 있습니다
+        });
         return;
       }
-      const at = pillSlices(w * k, h * k);
-      for (const [part, n] of this._slices) {
-        n.setAttribute('x', at[part][0]);
-        n.setAttribute('width', at[part][1]);
-        n.setAttribute('height', h * k);
-      }
+      place();
+      this.refresh();
     }
 
     /** 지금 적용된 필터를 사람이 읽을 수 있는 SVG 코드로 돌려줍니다 (맵 데이터는 줄여서 표시). */
