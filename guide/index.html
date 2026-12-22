@@ -477,12 +477,29 @@
   <p>아래 결과는 어느 브라우저에서나 거울 방식으로 그립니다. 목록을 넘겨 보세요.</p>
   <div class="pg" data-html="f-filter-tone-html f-page-html f-glass-html" data-css="f-mirror-css f-s2-css f-page-css" data-js="f-mirror-js f-glass-js f-map-js f-mirror-apply-js" data-tab="js" data-height="340" data-title="거울 방식 결과"></div>
 
-  <h2 id="web-fallback-webkit">Safari에서 지킬 두 가지</h2>
-  <p>아이폰과 아이패드의 모든 브라우저가 쓰는 WebKit은 필터를 다루는 방법이 조금 다릅니다. 하나라도 빠지면 유리가 투명해지거나 굴절이 사라집니다.</p>
+  <h2 id="web-fallback-webkit">Safari에서 지킬 네 가지</h2>
+  <p>아이폰과 아이패드의 모든 브라우저가 쓰는 WebKit은 필터를 다루는 방법이 조금 다릅니다. 하나라도 빠지면 유리가 투명해지거나, 굴절이 사라지거나, 값을 바꿔도 그대로입니다.</p>
   <dl class="defs">
     <dt>거울마다 층 하나 <code>will-change: transform</code></dt><dd>WebKit은 <code>feImage</code>의 <code>x</code>·<code>y</code>를 요소가 아니라 그 요소가 속한 합성 층의 왼쪽 위에서 잽니다. 거울에 층을 따로 주면 두 기준이 같아집니다.</dd>
     <dt>복제본은 한 장으로</dt><dd>복제본 안에 따로 합성되는 것(넘기는 칸, <code>backdrop-filter</code>, <code>will-change</code>, 애니메이션)이 있으면 WebKit은 필터를 건너뜁니다. 비추기만 하는 복제본이니 모두 끕니다. 넘기는 칸은 <code>overflow: hidden</code>으로 바꾸고 <code>scrollTop</code>만 옮깁니다.</dd>
+    <dt>값을 바꾸면 이름도 <code>id</code></dt><dd>WebKit은 한 번 만든 필터를 계속 씁니다. 슬라이더로 <code>scale</code>을 바꿔도 화면은 그대로입니다. 필터의 <code>id</code>를 바꾸고 새 이름으로 다시 가리키면 바뀐 값으로 새로 만듭니다.</dd>
+    <dt>맵은 다 읽은 뒤에 <code>decode()</code></dt><dd><code>feImage</code>가 그림을 읽는 동안에는 필터 전체가 빠져 유리가 깜빡입니다. 크기가 바뀌어 맵을 새로 그렸다면 먼저 읽어 둔 다음 갈아 끼웁니다.</dd>
   </dl>
+  <script type="text/plain" class="src" data-lang="js" data-file="update.js">
+    // 굴절의 세기나 맵을 바꿀 때 부릅니다
+    let version = 0;
+    async function updateGlass(filter, lens, mapURL, scale) {
+      const image = new Image();
+      image.src = mapURL;
+      await image.decode(); // 맵을 다 읽은 뒤에
+
+      filter.querySelector('feImage').setAttribute('href', mapURL);
+      filter.querySelector('feDisplacementMap').setAttribute('scale', scale);
+
+      filter.id = 'liquid-glass-' + ++version; // 새 이름으로 바꿔 다시 가리킵니다
+      lens.style.filter = `url(#${filter.id})`;
+    }
+  </script>
   <aside class="callout callout--warn">
     <p class="callout__title">알아 둘 점</p>
     <ul>
