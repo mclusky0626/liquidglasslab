@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
   <link rel="stylesheet" href="guide.css">
 </head>
-<body data-track="web">
+<body data-track="web" data-assets="../assets/">
 
 <a class="skip" href="#content">본문으로 건너뛰기</a>
 
@@ -234,7 +234,7 @@
     <ul class="meta"><li><code>backdrop-filter</code></li><li><code>background-color</code></li></ul>
   </header>
 
-  <p>배경에는 큰 글자를 깔아 둡니다. 유리가 뒤의 화면을 어떻게 바꾸는지 눈으로 확인하기 위해서입니다. 코드를 고치면 결과가 바로 바뀝니다. <b>편집</b>을 눌러 <code>blur(14px)</code>의 숫자를 바꿔 보세요.</p>
+  <p>배경에는 시카고 도심 사진을 깔아 둡니다. 빌딩의 곧은 선이 많아 유리가 뒤의 화면을 어떻게 바꾸는지 눈으로 확인하기 좋습니다. 코드를 고치면 결과가 바로 바뀝니다. <b>편집</b>을 눌러 <code>blur(14px)</code>의 숫자를 바꿔 보세요.</p>
   <div class="pg" data-html="f-glass-html" data-css="f-bg-css f-s1-css" data-height="300" data-title="1단계 결과"></div>
 
   <h2 id="web-step1-how">코드 설명</h2>
@@ -340,7 +340,7 @@
   <header class="chapter__head">
     <p class="crumb">HTML · CSS <span>›</span> 만들기 <span>›</span> 5단계</p>
     <h1>SVG 필터로 굴절시키기</h1>
-    <p class="lead">4단계의 맵을 SVG 필터에 넣고 <code>backdrop-filter: url()</code>로 요소 뒤의 화면에 겁니다. Chrome이나 Edge에서 보면 유리 가장자리에서 글자가 휘어집니다.</p>
+    <p class="lead">4단계의 맵을 SVG 필터에 넣고 <code>backdrop-filter: url()</code>로 요소 뒤의 화면에 겁니다. Chrome이나 Edge에서 보면 유리 가장자리에서 빌딩의 곧은 선이 휘어집니다.</p>
     <ul class="meta"><li><code>&lt;feImage&gt;</code></li><li><code>&lt;feDisplacementMap&gt;</code></li><li>Chromium 전용</li></ul>
   </header>
 
@@ -586,7 +586,7 @@
     <div class="xp" data-xp="hello">
       <div class="xp__bar"><span class="xp__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>미리보기</span><span class="xp__note">웹으로 흉내 낸 모습</span></div>
       <div class="xp__canvas">
-        <img class="xp__bg" src="../assets/illust-christmas.jpg" alt="">
+        <img class="xp__bg" src="../assets/photo-seattle-dusk.jpg" alt="">
         <span class="sx sx--title" data-sx="refraction:64;bezel:20;blur:2;dispersion:.3">Hello, World!</span>
       </div>
     </div>
@@ -742,7 +742,7 @@
     <div class="xp" data-xp="order">
       <div class="xp__bar"><span class="xp__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>미리보기</span><span class="xp__note">점선은 뷰의 실제 크기</span></div>
       <div class="xp__canvas xp__canvas--split2">
-        <img class="xp__bg" src="../assets/illust-kana-akane.jpg" alt="">
+        <img class="xp__bg" src="../assets/art-great-wave.jpg" alt="">
         <figure class="order-cell">
           <span class="order-frame"><span class="sx sx--label" data-sx="refraction:46;bezel:16;blur:2;dispersion:.3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="currentColor"/></svg>즐겨찾기</span></span>
           <figcaption><b class="ok">올바른 순서</b> 여백까지 유리</figcaption>
@@ -859,7 +859,7 @@
     <div class="xp" data-xp="shapes">
       <div class="xp__bar"><span class="xp__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>미리보기</span><span class="xp__note">웹으로 흉내 낸 모습</span></div>
       <div class="xp__canvas xp__canvas--row">
-        <img class="xp__bg" src="../assets/illust-bkomachi.jpg" alt="">
+        <img class="xp__bg" src="../assets/photo-bigsur.jpg" alt="">
         <span class="sx sx--shape-capsule" data-sx="refraction:46;bezel:16;blur:2;dispersion:.3">캡슐</span>
         <span class="sx sx--shape-rect" data-sx="refraction:56;bezel:18;blur:2;dispersion:.3">카드</span>
         <span class="sx sx--shape-circle" data-sx="refraction:50;bezel:18;blur:2;dispersion:.3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" fill="currentColor"/></svg></span>
@@ -995,7 +995,7 @@
     <div class="xp" data-xp="morph">
       <div class="xp__bar"><span class="xp__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>미리보기</span><span class="xp__note">Toggle을 눌러 보세요</span></div>
       <div class="xp__canvas xp__canvas--blobs">
-        <div class="blobs" data-blobs="morph" data-bg="../assets/illust-shikishi.jpg"></div>
+        <div class="blobs" data-blobs="morph" data-bg="../assets/art-water-lilies.jpg"></div>
       </div>
       <div class="xp__controls">
         <button class="sx-mini" type="button" id="morph-toggle">Toggle</button>
@@ -1081,7 +1081,7 @@
     <div class="xp" data-xp="union">
       <div class="xp__bar"><span class="xp__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>미리보기</span><span class="xp__note">스위치로 켜고 꺼 보세요</span></div>
       <div class="xp__canvas xp__canvas--blobs">
-        <div class="blobs" data-blobs="union" data-bg="../assets/illust-silhouette-star.jpg"></div>
+        <div class="blobs" data-blobs="union" data-bg="../assets/poster-bruant.jpg"></div>
       </div>
       <div class="xp__controls">
         <label class="switch-row"><button class="switch" type="button" role="switch" aria-checked="true" id="union-switch"><span></span></button><code>.glassEffectUnion(id:namespace:)</code></label>
@@ -1214,7 +1214,7 @@
     <div class="xp" data-xp="toolbar">
       <div class="xp__bar"><span class="xp__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>미리보기</span><span class="xp__note">두 옵션을 켜고 꺼 보세요</span></div>
       <div class="xp__canvas xp__canvas--toolbar">
-        <img class="xp__bg" src="../assets/illust-lineup.jpg" alt="">
+        <img class="xp__bg" src="../assets/photo-chicago.jpg" alt="">
         <div class="mtoolbar" id="mtoolbar">
           <span class="mtool mtool--circle sx" data-sx="refraction:40;bezel:14;blur:3;dispersion:.3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="mtool mtool--status"><i aria-hidden="true"></i>빌드 성공</span>
@@ -1318,8 +1318,8 @@
     <div class="xp" data-xp="extension">
       <div class="xp__bar"><span class="xp__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>미리보기</span><span class="xp__note">스위치로 켜고 꺼 보세요</span></div>
       <div class="xp__canvas xp__canvas--split" id="msplit">
-        <div class="msplit__under" aria-hidden="true"><img src="../assets/illust-christmas.jpg" alt=""></div>
-        <div class="msplit__detail"><img src="../assets/illust-christmas.jpg" alt=""></div>
+        <div class="msplit__under" aria-hidden="true"><img src="../assets/art-paris-rainy-day.jpg" alt=""></div>
+        <div class="msplit__detail"><img src="../assets/art-paris-rainy-day.jpg" alt=""></div>
         <div class="msplit__sidebar sx" data-sx="refraction:50;bezel:18;blur:6;dispersion:.25">
           <b>사이드바</b>
           <span class="is-on">모든 사진</span>
@@ -1581,6 +1581,7 @@
 <footer class="content__foot">
   <p>Liquid Glass 가이드 · <a href="../">Liquid Glass Lab</a>의 일부입니다. SwiftUI·UIKit API는 Apple Developer 문서를 기준으로 썼습니다.</p>
   <p>Apple, iPhone, SwiftUI, Liquid Glass는 Apple Inc.의 상표이며 이 가이드는 Apple과 관련이 없습니다. 미리보기의 일러스트 저작권은 각 저작권자에게 있습니다. 【推しの子】 © 赤坂アカ×横槍メンゴ／集英社・【推しの子】製作委員会.</p>
+  <p>도시와 풍경 사진은 Carol M. Highsmith Archive, Library of Congress의 퍼블릭 도메인 자료입니다. 호쿠사이, 카유보트, 모네, 반 고흐, 툴루즈로트레크의 작품 이미지는 Art Institute of Chicago가 CC0으로 공개한 자료입니다.</p>
 </footer>
 </main>
 
@@ -1601,28 +1602,15 @@
 </script>
 
 <script type="text/plain" id="f-bg-css">
-  /* 데모 배경: 굴절이 잘 보이도록 큰 글자를 깔아 둡니다 */
+  /* 데모 배경: 사진 한 장. 굴절은 직선이 많은 도시 사진에서 잘 보입니다.
+     photo-chicago.jpg 대신 가지고 있는 사진 아무거나 써도 됩니다. */
   body {
     margin: 0;
     min-height: 100vh;
     display: grid;
     place-items: center;
     font-family: system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
-    background:
-      radial-gradient(45% 60% at 18% 30%, #ff7a3d, transparent 70%),
-      radial-gradient(40% 55% at 82% 70%, #6f5bff, transparent 70%),
-      #0d0d14;
-  }
-  body::before {
-    content: "LIQUID GLASS";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    display: grid;
-    place-items: center;
-    font: 900 17vw/1 system-ui, sans-serif;
-    letter-spacing: -0.05em;
-    color: rgb(255 255 255 / .9);
+    background: #5d7ea6 url("photo-chicago.jpg") center 62% / cover no-repeat;
   }
 </script>
 

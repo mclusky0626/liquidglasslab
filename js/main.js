@@ -135,11 +135,27 @@
   const BG_TEMPLATES = {
     text: '<div class="bgtext"><p>리퀴드 글래스</p><p>LIQUID GLASS</p><p>빛을 휘게 하는</p><p>HTML · CSS · SVG</p><p>굴절 반사 탄성</p><p>LENS 렌즈 LENS</p><p>유리 너머의 글자</p></div>',
   };
+  // 무대 배경으로 쓰는 사진: 도시·풍경 사진, 명화, 포스터, 최애의 아이 일러스트
+  // color는 사진이 뜨기 전 바탕색, light는 밝은 배경(글자를 어둡게 쓸 곳)
+  const PHOTO_BG = {
+    city: { src: 'photo-chicago.jpg', pos: 'center 62%', color: '#5d7ea6' },
+    landscape: { src: 'photo-bigsur.jpg', pos: 'center 45%', color: '#46708f' },
+    wave: { src: 'art-great-wave.jpg', pos: 'center 42%', color: '#d9cdb4', light: true },
+    starry: { src: 'art-starry-night.jpg', pos: 'center 32%', color: '#20305e' },
+    bruant: { src: 'poster-bruant.jpg', pos: 'center 24%', color: '#c8762f' },
+    glace: { src: 'poster-palais-de-glace.jpg', pos: 'center 32%', color: '#b9cdd1', light: true },
+    lineup: { src: 'illust-lineup.jpg', pos: 'center 30%', color: '#f1eff0', light: true },
+    underwater: { src: 'illust-underwater.jpg', pos: 'center 32%', color: '#12324a' },
+  };
 
   function setBg(layer, name) {
     Array.from(layer.classList).filter((c) => c.startsWith('bg-')).forEach((c) => layer.classList.remove(c));
-    layer.classList.add('bg-' + name);
-    layer.innerHTML = BG_TEMPLATES[name] || '';
+    const photo = PHOTO_BG[name];
+    layer.classList.add('bg-' + (photo ? 'photo' : name));
+    layer.style.backgroundColor = photo ? photo.color : '';
+    layer.innerHTML = photo
+      ? `<img src="assets/${photo.src}" alt="" decoding="async" style="--pos: ${photo.pos}">`
+      : BG_TEMPLATES[name] || '';
     layer.dataset.bg = name;
   }
 
@@ -530,6 +546,14 @@
       inView = en.isIntersecting;
       schedule();
     }, { threshold: 0.35 }).observe(gallery);
+    // 옆으로 넘기는 카드의 사진은 화면 밖에 있어 지연 로딩이 늦게 시작됩니다.
+    // 갤러리가 가까워지면 다섯 장을 한꺼번에 불러 둡니다.
+    const pio = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      $$('img[loading="lazy"]', track).forEach((img) => { img.loading = 'eager'; });
+      pio.disconnect();
+    }, { rootMargin: '600px 0px' });
+    pio.observe(gallery);
     const cio = new IntersectionObserver((entries) => {
       entries.forEach((en) => en.target.classList.toggle('is-visible', en.isIntersecting));
     }, { threshold: 0.4 });
@@ -979,11 +1003,15 @@
       });
     });
 
-    // 사진 보관함: 일러스트 열 장. 앞 줄은 사진 전체를, 뒤로 갈수록 확대한 부분을 보여 줍니다
+    // 사진 보관함: 최애의 아이 일러스트 사이에 여행 사진과 미술관에서 찍은 명화가 섞여 있습니다.
+    // 앞쪽은 사진 전체를, 뒤로 갈수록 확대한 부분을 보여 줍니다
     const grid = $('#photo-grid');
     const frag = document.createDocumentFragment();
-    const PHOTOS = ['christmas', 'bkomachi', 'poster', 'lineup', 'kana-akane', 'shikishi', 'silhouette-star', 'underwater', 'silhouette-stage', 'character']
-      .map((n) => `assets/illust-${n}.jpg`);
+    const PHOTOS = [
+      'illust-christmas', 'photo-nyc', 'illust-bkomachi', 'art-water-lilies', 'illust-poster', 'photo-monument-valley',
+      'illust-lineup', 'poster-divan', 'illust-kana-akane', 'photo-cypress', 'illust-shikishi', 'art-bedroom',
+      'illust-silhouette-star', 'photo-sandiego-dusk', 'illust-underwater', 'art-paris-rainy-day', 'illust-silhouette-stage', 'illust-character',
+    ].map((n) => `assets/${n}.jpg`);
     for (let i = 0; i < 30; i++) {
       const p = i % PHOTOS.length;
       const zoom = Math.floor(i / PHOTOS.length);
@@ -1199,9 +1227,7 @@
   function initLockScreen(shot) {
     const dim = document.createElement('div');
     dim.className = 'shot__dim';
-    const glow = document.createElement('div');
-    glow.className = 'lock-glow';
-    shot.append(glow, dim);
+    shot.append(dim);
 
     const cards = [[114, 454, 373.5, 66], [114, 528, 373.5, 66], [114, 602.5, 373.5, 62.5], [114, 682.5, 373.5, 62.5]];
     const MESSAGES = [
@@ -1254,7 +1280,6 @@
         b.addEventListener('click', () => {
           const on = b.getAttribute('aria-pressed') !== 'true';
           b.setAttribute('aria-pressed', String(on));
-          shot.classList.toggle('is-torch', on);
         });
       }
       shot.insertBefore(b, dim);
@@ -1272,15 +1297,12 @@
     ios7: { refraction: 0, bezel: 24, dispersion: 0, blur: 30, saturation: 180, radius: 12, tint: '#f8f8f8', tintA: 62, hi: 0, shadow: 0, fg: 'dark' },
   };
   const SHAPES = { card: { w: 340, h: 210 }, capsule: { w: 300, h: 64 }, circle: { w: 110, h: 110 } };
-  const PAGE_BG = {
-    underwater: '#12324a url("illust-underwater.jpg") center 32% / cover no-repeat',
-    character: '#788b92 url("illust-character.jpg") center 22% / cover no-repeat',
-    lineup: '#f1eff0 url("illust-lineup.jpg") center 30% / cover no-repeat',
-    aurora: 'radial-gradient(45% 60% at 15% 25%, #ff8a3d, transparent 70%), radial-gradient(40% 55% at 85% 20%, #5e5ce6, transparent 70%), radial-gradient(50% 60% at 70% 90%, #00c7be, transparent 70%), radial-gradient(35% 45% at 25% 90%, #ff375f, transparent 70%), #241a3a',
-    night: 'radial-gradient(30% 40% at 70% 30%, #3a3aa0, transparent 70%), radial-gradient(40% 40% at 20% 80%, #1f5f7a, transparent 70%), #07070d',
-    text: '#fff',
+  // 복사용 HTML의 페이지 배경. 사진은 HTML 파일 옆에 같은 이름으로 두면 됩니다
+  const pageBg = (name) => {
+    const p = PHOTO_BG[name];
+    return p ? `${p.color} url("${p.src}") ${p.pos} / cover no-repeat` : '#fff';
   };
-  const LIGHT_BGS = ['text', 'lineup'];
+  const isLightBg = (name) => name === 'text' || !!(PHOTO_BG[name] && PHOTO_BG[name].light);
   let applyPreset = () => {};
 
   function initBuilder() {
@@ -1296,7 +1318,7 @@
     const customWrap = customTint.closest('.swatch--custom');
     const codeTabs = $$('#code-tabs .chip');
     const codeOut = $('#code-out code');
-    const state = Object.assign({ shape: 'card', bg: 'underwater', code: 'html' }, PRESETS.liquid);
+    const state = Object.assign({ shape: 'card', bg: 'city', code: 'html' }, PRESETS.liquid);
     const glass = LG.attach(el, { mirror: stage });
     refreshOnShapeEnd(el);
     const mover = movable(el, stage);
@@ -1405,7 +1427,7 @@
 
     function contentMarkup() {
       if (state.shape === 'card') {
-        return ['  <div class="weather">', '    <p class="city">서울</p>', '    <p class="temp">18°</p>', '    <p class="desc">대체로 맑음</p>', '  </div>'];
+        return ['  <div class="weather">', '    <p class="city">시카고</p>', '    <p class="temp">18°</p>', '    <p class="desc">대체로 맑음</p>', '  </div>'];
       }
       if (state.shape === 'capsule') return ['  <span>뒤로</span>', '  <span>좋아요</span>', '  <span>공유</span>', '  <span>더 보기</span>'];
       return ['  <span>▶</span>'];
@@ -1551,20 +1573,23 @@
         '  display: grid;',
         '  place-items: center;',
         '  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;',
-        ...(/illust/.test(PAGE_BG[state.bg] || '') ? ['  /* 이미지 파일을 이 HTML과 같은 폴더에 두세요 */'] : []),
-        `  background: ${PAGE_BG[state.bg] || PAGE_BG.aurora};`,
+        ...(PHOTO_BG[state.bg] ? [`  /* ${PHOTO_BG[state.bg].src} 파일을 이 HTML과 같은 폴더에 두세요. 다른 사진으로 바꿔도 됩니다 */`] : []),
+        `  background: ${pageBg(state.bg)};`,
         '}',
-        'body::before {',
-        '  content: "LIQUID GLASS";',
-        '  position: fixed;',
-        '  inset: 0;',
-        '  z-index: -1;',
-        '  display: grid;',
-        '  place-items: center;',
-        '  font: 800 14vw/1 system-ui, sans-serif;',
-        '  letter-spacing: -0.05em;',
-        `  color: ${LIGHT_BGS.includes(state.bg) ? '#1d1d1f' : 'rgb(255 255 255 / .6)'};`,
-        '}',
+        // 글자 배경은 큰 글씨를 깔아 굴절이 잘 보이게 합니다
+        ...(state.bg === 'text' ? [
+          'body::before {',
+          '  content: "LIQUID GLASS";',
+          '  position: fixed;',
+          '  inset: 0;',
+          '  z-index: -1;',
+          '  display: grid;',
+          '  place-items: center;',
+          '  font: 800 14vw/1 system-ui, sans-serif;',
+          '  letter-spacing: -0.05em;',
+          '  color: #1d1d1f;',
+          '}',
+        ] : []),
         '.liquid-glass { display: flex; align-items: center; justify-content: space-around; }',
         '.weather { padding: 22px 26px; width: 100%; }',
         '.weather p { margin: 0; }',
@@ -1617,7 +1642,9 @@
       syncControls();
       apply();
     });
-    chipGroup(fgBtns, (b) => { state.fg = b.dataset.fg; apply(); });
+    // 밝은 배경으로 옮기면 글자를 어둡게 바꾸고, 그렇게 자동으로 바꾼 경우에만 어두운 배경에서 되돌립니다
+    let fgAuto = false;
+    chipGroup(fgBtns, (b) => { state.fg = b.dataset.fg; fgAuto = false; apply(); });
     chipGroup(shapeBtns, (b) => {
       state.shape = b.dataset.shape;
       syncControls();
@@ -1627,10 +1654,22 @@
     chipGroup(bgBtns, (b) => {
       state.bg = b.dataset.buildbg;
       setBg($('.bg', stage), state.bg);
-      if (LIGHT_BGS.includes(state.bg) && state.fg === 'light' && state.tintA < 30) { state.fg = 'dark'; syncControls(); apply(); }
+      const light = isLightBg(state.bg);
+      if (light && state.fg === 'light' && state.tintA < 30) {
+        state.fg = 'dark';
+        fgAuto = true;
+        syncControls();
+        apply();
+      } else if (!light && fgAuto && state.fg === 'dark') {
+        state.fg = 'light';
+        fgAuto = false;
+        syncControls();
+        apply();
+      }
     });
     applyPreset = (name) => {
       Object.assign(state, PRESETS[name]);
+      fgAuto = false;
       pressWhere(presetBtns, (b) => b.dataset.preset === name);
       syncControls();
       apply();

@@ -187,14 +187,13 @@ code, kbd, pre, textarea { font-family: var(--mono); font-variant-ligatures: non
   text-decoration: none;
   white-space: nowrap;
 }
+/* 렌즈 단면을 닮은 단색 표시. 트랙 색을 따라갑니다 */
 .brand__drop {
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background:
-    radial-gradient(60% 60% at 30% 25%, rgb(255 255 255 / .95), rgb(255 255 255 / 0) 60%),
-    conic-gradient(from 200deg, #ff7a3d, #ff2f87, #6f5bff, #00b4d8, #ff7a3d);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5), 0 2px 8px rgb(0 0 0 / .15);
+  background: var(--accent);
+  box-shadow: inset 0 0 0 5px var(--bg), inset 0 0 0 7px var(--accent);
 }
 .brand__name { font-weight: 800; letter-spacing: -0.02em; }
 .brand__tag {
@@ -1059,7 +1058,7 @@ td.no { color: var(--fg-3); }
 .switch[aria-checked="true"] span { transform: translateX(18px); }
 
 /* 탭 바 미리보기: 작은 휴대폰 */
-.xp__canvas--phone { padding: 22px 0; background: linear-gradient(var(--canvas-bg), var(--bg-sunk)); }
+.xp__canvas--phone { padding: 22px 0; background: var(--bg-sunk); }
 .mphone {
   width: 236px;
   aspect-ratio: 236 / 480;
@@ -1175,7 +1174,7 @@ td.no { color: var(--fg-3); }
   font-weight: 700;
   transition: background-color .3s var(--ease);
 }
-.mtool--status i { width: 8px; height: 8px; border-radius: 50%; background: #34c759; box-shadow: 0 0 0 3px rgb(52 199 89 / .3); }
+.mtool--status i { width: 8px; height: 8px; border-radius: 50%; background: #34c759; }
 .mtool-group { display: inline-flex; gap: 0; border-radius: 999px; transition: gap .45s var(--spring); }
 .mtool-group.is-split { gap: 10px; }
 .mtool--item { width: 46px; border-radius: 999px; }

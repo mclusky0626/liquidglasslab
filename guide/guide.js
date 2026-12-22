@@ -154,6 +154,10 @@
   }
 
   /* ---------- 실행 예제 ---------- */
+  // 예제 코드는 사진을 파일 이름으로만 적습니다(복사해 가도 그대로 쓰도록).
+  // 미리보기를 실행할 때만 이 사이트의 assets 폴더 주소로 바꿔 넣습니다.
+  const ASSETS = new URL(document.body.dataset.assets || '../assets/', location.href).href;
+  const withAssets = (css) => css.replace(/url\("([\w-]+\.(?:jpe?g|png|webp))"\)/g, (m, f) => `url("${ASSETS}${f}")`);
   let pgCount = 0;
   function buildPlayground(pg) {
     const parts = { html: compose(pg.dataset.html), css: compose(pg.dataset.css), js: compose(pg.dataset.js) };
@@ -197,7 +201,7 @@
     const resetBtn = pg.querySelector('[data-act="reset"]');
     const tabBtns = Array.from(pg.querySelectorAll('.pg__tab'));
 
-    const run = () => { iframe.srcdoc = fullDocument(parts); };
+    const run = () => { iframe.srcdoc = fullDocument(Object.assign({}, parts, { css: withAssets(parts.css) })); };
     const paint = () => { code.innerHTML = highlight(parts[current], current); };
     const fit = () => {
       ta.style.height = 'auto';
@@ -577,9 +581,17 @@
     });
   }
 
-  const PHOTOS = ['christmas', 'bkomachi', 'poster', 'lineup', 'kana-akane', 'shikishi', 'silhouette-star', 'underwater', 'silhouette-stage', 'character']
-    .map((n) => `../assets/illust-${n}.jpg`);
-  const PHOTO_NAMES = ['크리스마스', 'B小町 라이브', '포스터', '라인업', '카나와 아카네', '색지', '별빛 실루엣', '물속', '촬영장', '캐릭터 일러스트'];
+  // 보관함 사진: 최애의 아이 일러스트 사이에 도시·풍경 사진과 명화가 섞여 있습니다
+  const LIBRARY = [
+    ['illust-christmas', '크리스마스'], ['photo-nyc', '뉴욕 맨해튼'], ['illust-bkomachi', 'B小町 라이브'],
+    ['art-water-lilies', '모네, 수련'], ['illust-poster', '포스터'], ['photo-monument-valley', '모뉴먼트 밸리'],
+    ['illust-lineup', '라인업'], ['poster-divan', '툴루즈로트레크, 디방 자포네'], ['illust-kana-akane', '카나와 아카네'],
+    ['photo-cypress', '캘리포니아 해안'], ['illust-shikishi', '색지'], ['art-bedroom', '반 고흐, 침실'],
+    ['illust-silhouette-star', '별빛 실루엣'], ['photo-sandiego-dusk', '샌디에이고의 저녁'], ['illust-underwater', '물속'],
+    ['art-paris-rainy-day', '카유보트, 파리의 거리'], ['illust-silhouette-stage', '촬영장'], ['illust-character', '캐릭터 일러스트'],
+  ];
+  const PHOTOS = LIBRARY.map(([f]) => `${document.body.dataset.assets || '../assets/'}${f}.jpg`);
+  const PHOTO_NAMES = LIBRARY.map(([, n]) => n);
 
   /* 웹 트랙 개요: 끌 수 있는 완성 예시 */
   function initWebDemo() {

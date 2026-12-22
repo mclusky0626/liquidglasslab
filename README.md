@@ -64,8 +64,25 @@ css/style.css   디자인 토큰, 유리 컴포넌트, 섹션 스타일
 js/glass.js     굴절 엔진 (변위 맵 생성 + SVG 필터 연결)
 js/main.js      섹션별 인터랙션
 guide/          코딩 가이드 (index.html, guide.css, guide.js)
-assets/         Apple 공식 화면 이미지, 배경 일러스트
+assets/         Apple 공식 화면 이미지, 배경 사진·명화·포스터·일러스트
 ```
+
+배경은 그라데이션 대신 실제 이미지를 씁니다. 유리는 뒤에 무엇이 있느냐에 따라 보이는 모습이 달라지므로, 직선이 많은 도시 사진, 색이 넓게 퍼진 풍경, 붓 자국이 촘촘한 명화, 면이 큰 포스터, 일러스트를 고루 깔았습니다.
+
+| 파일 | 내용 | 출처 · 이용 조건 |
+|---|---|---|
+| `photo-*.jpg` | 시애틀, 시카고, 샌프란시스코, 샌디에이고, 뉴욕, 빅서와 캘리포니아 해안, 모뉴먼트 밸리 | Carol M. Highsmith Archive, Library of Congress · 퍼블릭 도메인 |
+| `art-great-wave.jpg` | 가쓰시카 호쿠사이, 「가나가와 앞바다의 높은 파도 아래」(1830–33) | Art Institute of Chicago · CC0 |
+| `art-paris-rainy-day.jpg` | 귀스타브 카유보트, 「파리의 거리, 비 오는 날」(1877) | Art Institute of Chicago · CC0 |
+| `art-grande-jatte.jpg` | 조르주 쇠라, 「그랑드 자트 섬의 일요일 오후」(1884–86) | Art Institute of Chicago · CC0 |
+| `art-water-lilies.jpg` | 클로드 모네, 「수련」(1906) | Art Institute of Chicago · CC0 |
+| `art-bedroom.jpg` | 빈센트 반 고흐, 「침실」(1889) | Art Institute of Chicago · CC0 |
+| `art-starry-night.jpg` | 빈센트 반 고흐, 「별이 빛나는 밤」(1889, MoMA) | Google Arts & Culture 사진, 위키미디어 공용 · 퍼블릭 도메인 |
+| `poster-bruant.jpg`, `poster-divan.jpg` | 앙리 드 툴루즈로트레크, 「앙바사되르: 아리스티드 브뤼앙」(1892), 「디방 자포네」(1893) | Art Institute of Chicago · CC0 |
+| `poster-palais-de-glace.jpg` | 쥘 셰레, 「팔레 드 글라스」(1891) | Art Institute of Chicago · CC0 |
+| `illust-*.jpg` | 【推しの子】 일러스트 | 저작권자 소유 (아래 참고) |
+
+포스터는 팝아트의 뿌리로 꼽히는 1890년대 석판 포스터입니다. 워홀·리히텐슈타인 같은 1960년대 팝아트는 아직 저작권이 살아 있어 넣지 않았습니다.
 
 `glass.js`는 다른 프로젝트에서도 쓸 수 있습니다.
 
@@ -90,4 +107,4 @@ assets/         Apple 공식 화면 이미지, 배경 일러스트
 - [Apple Human Interface Guidelines · Materials](https://developer.apple.com/design/human-interface-guidelines/materials)
 - MDN [`backdrop-filter`](https://developer.mozilla.org/ko/docs/Web/CSS/backdrop-filter), [`feDisplacementMap`](https://developer.mozilla.org/en-US/docs/Web/SVG/Element/feDisplacementMap)
 
-Apple, iPhone, Liquid Glass는 Apple Inc.의 상표이며, `assets/apple-*.png`는 Apple이 공개한 이미지입니다. 배경 일러스트(`assets/illust-*.jpg`)의 저작권은 각 저작권자에게 있습니다(【推しの子】 © 赤坂アカ×横槍メンゴ／集英社・【推しの子】製作委員会). 이 저장소는 Apple과 관련이 없는 학습용 데모입니다.
+Apple, iPhone, Liquid Glass는 Apple Inc.의 상표이며, `assets/apple-*.png`는 Apple이 공개한 이미지입니다. 배경 일러스트(`assets/illust-*.jpg`)의 저작권은 각 저작권자에게 있습니다(【推しの子】 © 赤坂アカ×横槍メンゴ／集英社・【推しの子】製作委員会). 사진·명화·포스터의 출처는 위 표에 적었습니다. 이 저장소는 Apple과 관련이 없는 학습용 데모입니다.

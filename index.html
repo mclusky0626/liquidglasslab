@@ -44,7 +44,7 @@
 <!-- ============ 히어로 ============ -->
 <section class="hero on-dark" aria-labelledby="hero-title">
   <div class="hero__stage" id="hero-stage">
-    <div class="hero__bg" aria-hidden="true"></div>
+    <div class="hero__bg" aria-hidden="true"><img class="photo" src="assets/photo-seattle-dusk.jpg" alt="" width="1920" height="1432" fetchpriority="high" decoding="async" style="--pos: center 45%"></div>
     <div class="hero__inner wrap">
       <h1 class="hero__name" id="hero-title">Liquid Glass</h1>
       <p class="hero__tagline">빛을 휘게 하는<br>웹 위의 유리.</p>
@@ -84,15 +84,14 @@
     <ul class="gallery__track" id="gallery-track" aria-label="리퀴드 글래스 핵심 기능">
       <li class="gcard">
         <div class="gcard__media scene scene--refract" aria-hidden="true">
-          <div class="bg bg-stripes"></div>
-          <p class="scene-word">LIQUID</p>
+          <div class="bg"><img src="assets/art-great-wave.jpg" alt="" width="1600" height="1076" loading="lazy" decoding="async" style="--pos: center 40%"></div>
           <div class="scene-refract__glass glass scene-anim" data-refract="refraction:110;bezel:44;blur:.4;dispersion:.6;saturation:1.3" data-mirror=".gcard__media"></div>
         </div>
         <p class="gcard__caption"><strong>굴절.</strong> 유리 가장자리를 지나는 배경이 안쪽으로 휘어 들어옵니다. 평평한 블러에는 없는 두께가 생깁니다.</p>
       </li>
       <li class="gcard">
         <div class="gcard__media scene scene--spec" aria-hidden="true">
-          <div class="scene-spec__bokeh"></div>
+          <div class="bg"><img src="assets/art-starry-night.jpg" alt="" width="1440" height="1138" loading="lazy" decoding="async" style="--pos: center 30%"></div>
           <div class="scene-spec__orbit scene-anim"><i></i></div>
           <div class="scene-spec__glass glass scene-anim" data-refract="refraction:70;bezel:40;blur:2;dispersion:.4;saturation:1.6" data-mirror=".gcard__media"></div>
         </div>
@@ -100,7 +99,7 @@
       </li>
       <li class="gcard">
         <div class="gcard__media scene scene--fluid" aria-hidden="true">
-          <div class="bg bg-grid"></div>
+          <div class="bg"><img src="assets/photo-bigsur.jpg" alt="" width="1600" height="1225" loading="lazy" decoding="async" style="--pos: center 45%"></div>
           <div class="scene-fluid__track">
             <div class="scene-fluid__glass glass glass--light scene-anim" data-refract="refraction:80;bezel:26;blur:.5;dispersion:.3;saturation:1.2" data-mirror=".gcard__media"></div>
           </div>
@@ -109,8 +108,8 @@
       </li>
       <li class="gcard">
         <div class="gcard__media scene scene--adapt" aria-hidden="true">
-          <div class="scene-adapt__light"><p>밝은 사진 위에서는 유리가 어두운 글자를 씁니다. 배경의 밝기를 읽어 색조와 글자색을 바꿉니다.</p><p>밝은 사진 위에서는 유리가 어두운 글자를 씁니다.</p></div>
-          <div class="scene-adapt__dark"><p>어두운 화면 위에서는 밝은 글자로 바뀝니다. 같은 유리, 다른 색조.</p><p>어두운 화면 위에서는 밝은 글자로 바뀝니다.</p></div>
+          <div class="scene-adapt__light"><img class="photo" src="assets/illust-lineup.jpg" alt="" loading="lazy" decoding="async" style="--pos: center 30%"></div>
+          <div class="scene-adapt__dark"><img class="photo" src="assets/photo-sf-dusk.jpg" alt="" width="1600" height="1248" loading="lazy" decoding="async" style="--pos: center 72%"></div>
           <div class="scene-adapt__bar glass scene-anim" data-refract="refraction:60;bezel:22;blur:3;dispersion:.2;saturation:1.6" data-mirror=".gcard__media">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span>적응형 색조</span>
@@ -158,7 +157,7 @@
 
   <div class="wrap wrap--wide layers">
     <div class="layers__live stage" id="layers-stage">
-      <div class="bg bg-aurora"></div>
+      <div class="bg"><img src="assets/art-paris-rainy-day.jpg" alt="" width="1600" height="1249" loading="lazy" decoding="async" style="--pos: center 42%"></div>
       <div class="np glass" id="layer-card" data-lit data-refract="refraction:70;bezel:26;blur:2;dispersion:.3;saturation:1.7" data-mirror=".stage">
         <div class="np__art" aria-hidden="true"></div>
         <div class="np__meta">
@@ -263,7 +262,7 @@ el.style.setProperty('--angle', deg + 'deg');</code></pre>
 <!-- ============ 굴절 ============ -->
 <section class="band band--black on-dark section" id="refraction" aria-labelledby="refraction-title">
   <div class="wrap section-head section-head--center">
-    <p class="eyebrow eyebrow--grad">굴절</p>
+    <p class="eyebrow">굴절</p>
     <h2 class="headline headline--xl" id="refraction-title">빛이<br>휘어지는<br>바로 그 순간.</h2>
     <p class="copy">가장자리에 가까울수록 배경을 더 많이 끌어당기는 <strong>변위 맵</strong>을 만들고, SVG 필터로 화면의 픽셀을 밀어냅니다. 유리를 끌고 다니며 값을 바꿔 보세요.</p>
   </div>
@@ -280,7 +279,9 @@ el.style.setProperty('--angle', deg + 'deg');</code></pre>
       <div class="chips" role="group" aria-label="배경">
         <button class="chip" type="button" data-labbg="text" aria-pressed="true">글자</button>
         <button class="chip" type="button" data-labbg="grid" aria-pressed="false">격자</button>
-        <button class="chip" type="button" data-labbg="stripes" aria-pressed="false">줄무늬</button>
+        <button class="chip" type="button" data-labbg="city" aria-pressed="false">도시</button>
+        <button class="chip" type="button" data-labbg="wave" aria-pressed="false">명화</button>
+        <button class="chip" type="button" data-labbg="bruant" aria-pressed="false">포스터</button>
         <button class="chip" type="button" data-labbg="lineup" aria-pressed="false">일러스트</button>
       </div>
       <button class="chip chip--toggle" type="button" id="lab-showmap" aria-pressed="false">변위 맵 보기</button>
@@ -585,7 +586,7 @@ el.style.setProperty('--angle', deg + 'deg');</code></pre>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span>보관함</span>
               </button>
-              <span class="ios-pill ios-pill--count glass" id="viewer-count" data-refract="refraction:44;bezel:16;blur:2;dispersion:.4;saturation:1.6" data-mirror=".viewer">1 / 10</span>
+              <span class="ios-pill ios-pill--count glass" id="viewer-count" data-refract="refraction:44;bezel:16;blur:2;dispersion:.4;saturation:1.6" data-mirror=".viewer">1 / 18</span>
             </div>
             <div class="viewer__bar glass" data-refract="refraction:60;bezel:22;blur:2;dispersion:.4;saturation:1.7" data-mirror=".viewer">
               <button class="viewer__btn" type="button" id="viewer-prev" aria-label="이전 사진"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -658,10 +659,10 @@ el.style.setProperty('--angle', deg + 'deg');</code></pre>
 
   <div class="wrap wrap--wide builder">
     <div class="builder__stage stage" id="build-stage">
-      <div class="bg" data-bg="underwater"></div>
+      <div class="bg" data-bg="city"></div>
       <div class="build-glass glass" id="build-glass" data-lit tabindex="0" role="group" aria-roledescription="움직일 수 있는 유리" aria-label="미리보기 유리. 끌거나 화살표 키로 옮길 수 있습니다.">
         <div class="bw bw--card">
-          <p class="bw__city">서울</p>
+          <p class="bw__city">시카고</p>
           <p class="bw__temp">18°</p>
           <p class="bw__desc">대체로 맑음<span>최고 21° 최저 12°</span></p>
         </div>
@@ -700,12 +701,12 @@ el.style.setProperty('--angle', deg + 'deg');</code></pre>
         <fieldset>
           <legend>배경</legend>
           <div class="chips" id="build-bgs">
-            <button class="chip" type="button" data-buildbg="underwater" aria-pressed="true">수중</button>
-            <button class="chip" type="button" data-buildbg="character" aria-pressed="false">캐릭터</button>
-            <button class="chip" type="button" data-buildbg="lineup" aria-pressed="false">라인업</button>
-            <button class="chip" type="button" data-buildbg="aurora" aria-pressed="false">오로라</button>
+            <button class="chip" type="button" data-buildbg="city" aria-pressed="true">도시</button>
+            <button class="chip" type="button" data-buildbg="landscape" aria-pressed="false">풍경</button>
+            <button class="chip" type="button" data-buildbg="starry" aria-pressed="false">명화</button>
+            <button class="chip" type="button" data-buildbg="glace" aria-pressed="false">포스터</button>
+            <button class="chip" type="button" data-buildbg="underwater" aria-pressed="false">최애의 아이</button>
             <button class="chip" type="button" data-buildbg="text" aria-pressed="false">글자</button>
-            <button class="chip" type="button" data-buildbg="night" aria-pressed="false">밤</button>
           </div>
         </fieldset>
       </div>
@@ -774,7 +775,7 @@ el.style.setProperty('--angle', deg + 'deg');</code></pre>
 
   <div class="wrap wrap--wide perf">
     <div class="perf__stage stage" id="perf-stage">
-      <div class="perf__blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="bg perf__bg" aria-hidden="true"><img src="assets/photo-monument-valley.jpg" alt="" width="1600" height="1300" loading="lazy" decoding="async" style="--pos: center 55%"></div>
       <div class="perf__bubbles" id="perf-bubbles" aria-hidden="true"></div>
       <div class="perf__hud glass" data-refract="refraction:40;bezel:16;blur:6;dispersion:0;saturation:1.6">
         <p class="perf__fps"><span id="perf-fps">--</span><small>fps</small></p>
@@ -819,7 +820,7 @@ el.style.setProperty('--angle', deg + 'deg');</code></pre>
   <div class="wrap wrap--wide compare">
     <article class="ccard">
       <div class="ccard__sample stage" aria-hidden="true">
-        <div class="bg bg-aurora"></div>
+        <div class="bg"><img src="assets/art-grande-jatte.jpg" alt="" width="1600" height="1063" loading="lazy" decoding="async" style="--pos: 62% 40%"></div>
         <div class="ccard__glass sample-liquid glass" data-refract="refraction:70;bezel:22;blur:1.5;dispersion:.35;saturation:1.6" data-mirror=".stage">Aa</div>
       </div>
       <p class="ccard__year">2025</p>
@@ -837,7 +838,7 @@ el.style.setProperty('--angle', deg + 'deg');</code></pre>
     </article>
     <article class="ccard">
       <div class="ccard__sample stage" aria-hidden="true">
-        <div class="bg bg-aurora"></div>
+        <div class="bg"><img src="assets/art-grande-jatte.jpg" alt="" width="1600" height="1063" loading="lazy" decoding="async" style="--pos: 62% 40%"></div>
         <div class="ccard__glass sample-gm">Aa</div>
       </div>
       <p class="ccard__year">2020</p>
@@ -855,7 +856,7 @@ el.style.setProperty('--angle', deg + 'deg');</code></pre>
     </article>
     <article class="ccard">
       <div class="ccard__sample stage" aria-hidden="true">
-        <div class="bg bg-aurora"></div>
+        <div class="bg"><img src="assets/art-grande-jatte.jpg" alt="" width="1600" height="1063" loading="lazy" decoding="async" style="--pos: 62% 40%"></div>
         <div class="ccard__glass sample-ios7">Aa</div>
       </div>
       <p class="ccard__year">2013</p>
@@ -924,6 +925,7 @@ el.style.setProperty('--angle', deg + 'deg');</code></pre>
       <li id="fn-4">레이어 구성, 스프링 곡선 <code>cubic-bezier(0.34, 1.56, 0.64, 1)</code>, 드래그 임계값과 탄성 범위는 velog의 「Apple Liquid Glass UI 패턴」 글을 참고했습니다.</li>
       <li id="fn-5">Apple, iPhone, Liquid Glass는 Apple Inc.의 상표이며, 제어 센터와 잠금 화면 이미지는 Apple이 공개한 자료입니다. 이 페이지는 Apple과 관련이 없는 학습용 데모이며, Apple 제품 소개 페이지의 구성 방식을 참고해 만들었습니다.</li>
       <li id="fn-6">배경 일러스트의 저작권은 각 저작권자에게 있습니다. 【推しの子】 © 赤坂アカ×横槍メンゴ／集英社・【推しの子】製作委員会.</li>
+      <li id="fn-7">도시와 풍경 사진(시애틀, 시카고, 샌프란시스코, 샌디에이고, 뉴욕, 빅서와 캘리포니아 1번 국도 해안, 모뉴먼트 밸리)은 Carol M. Highsmith Archive, Library of Congress의 퍼블릭 도메인 자료입니다. 그림과 포스터는 저작권이 끝난 작품입니다. 호쿠사이 「가나가와 앞바다의 높은 파도 아래」, 카유보트 「파리의 거리, 비 오는 날」, 쇠라 「그랑드 자트 섬의 일요일 오후」, 모네 「수련」, 반 고흐 「침실」, 툴루즈로트레크 「앙바사되르: 아리스티드 브뤼앙」·「디방 자포네」, 쥘 셰레 「팔레 드 글라스」는 Art Institute of Chicago(CC0), 반 고흐 「별이 빛나는 밤」은 MoMA 소장품을 찍은 Google Arts &amp; Culture 사진(위키미디어 공용, 퍼블릭 도메인)입니다.</li>
     </ol>
     <nav class="breadcrumbs" aria-label="현재 위치">
       <span>Liquid Glass Lab</span>
