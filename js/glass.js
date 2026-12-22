@@ -306,7 +306,6 @@
   }
 
   /* ---------- 거울 방식 (Safari · Firefox) ---------- */
-  const SCROLLER = '.scroller, [data-scroll]'; // 복제본이 스크롤 위치를 따라가야 하는 요소
   const mirrors = new Set();
   let mirrorRaf = 0;
 
@@ -343,16 +342,38 @@
     }
     return path;
   }
-  // 거울 틀의 기본 배치. :where()라서 페이지에 같은 이름의 규칙이 있으면 그쪽을 따릅니다
+  // 거울 틀의 기본 배치. :where()라서 페이지에 같은 이름의 규칙이 있으면 그쪽을 따릅니다.
+  // WebKit 때문에 두 가지를 지킵니다.
+  //  · 필터 안의 좌표(feImage의 x·y)를 요소가 아니라 합성 레이어의 왼쪽 위에서 잽니다. 거울마다 레이어를 하나씩 줍니다.
+  //  · 복제본 안에 따로 합성되는 것(넘기는 칸, backdrop-filter, will-change, 움직이는 요소)이 있으면 필터를 건너뜁니다.
+  //    복제본은 비추기만 하므로 모두 끕니다. overflow: hidden이어도 scrollTop은 그대로 옮길 수 있습니다.
   function mirrorStyle() {
     if (document.getElementById('lg-style')) return;
     const css = document.createElement('style');
     css.id = 'lg-style';
     css.textContent = ':where(.lg-mirror-on){position:relative;isolation:isolate}'
-      + ':where(.lg-mirror){position:absolute;inset:0;z-index:-2;border-radius:inherit;overflow:hidden;pointer-events:none}'
+      + ':where(.lg-mirror){position:absolute;inset:0;z-index:-2;border-radius:inherit;overflow:hidden;pointer-events:none;will-change:transform}'
       + ':where(.lg-mirror[hidden]){display:none}'
-      + ':where(.lg-mirror__lens){position:absolute;inset:0}';
+      + ':where(.lg-mirror__lens){position:absolute;inset:0}'
+      + '.lg-mirror__src,.lg-mirror__src *,.lg-mirror__src ::before,.lg-mirror__src ::after{will-change:auto!important;animation:none!important;transition:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}';
     document.head.prepend(css);
+  }
+  // 거울 대상 안에서 넘길 수 있는 칸의 차례 번호. 한 화면을 여러 유리가 함께 비추므로 잠깐 기억해 둡니다.
+  // 스크립트로만 넘기는 칸(overflow: hidden)은 스타일로 알 수 없으니 data-scroll을 붙여 둡니다
+  const scrollCache = new WeakMap();
+  function scrollersIn(src, nodes) {
+    const now = performance.now();
+    const old = scrollCache.get(src);
+    if (old && old.size === nodes.length && now - old.at < 120) return old.list;
+    const list = [];
+    nodes.forEach((n, i) => {
+      if (n.closest('.lg-mirror')) return;
+      if (n.hasAttribute('data-scroll')) { list.push(i); return; }
+      const s = getComputedStyle(n);
+      if (/auto|scroll/.test(s.overflowX + s.overflowY)) list.push(i);
+    });
+    scrollCache.set(src, { at: now, size: nodes.length, list });
+    return list;
   }
   // 거울 대상에 배경색이 없으면 그 밑에서 비치는 색을 찾습니다.
   // 비워 둔 채로 흐리면 빈 곳은 빠지고 그림의 색만 모여, 유리가 옆 그림 색으로 물듭니다
@@ -502,6 +523,12 @@
     reclone() {
       const src = this.mirrorSource;
       const clone = src.cloneNode(true);
+      // 넘길 수 있는 칸끼리 짝을 지어 둡니다. 덜어내기 전이라 두 나무의 차례가 똑같습니다
+      const every = (n) => [n].concat(Array.from(n.querySelectorAll('*')));
+      const from = every(src);
+      const to = every(clone);
+      this._scrollers = scrollersIn(src, from).map((i) => [from[i], to[i]]);
+      for (const [, n] of this._scrollers) n.style.setProperty('overflow', 'hidden', 'important');
       const self = follow(clone, pathFrom(src, this.el));
       if (self) self.remove();
       clone.querySelectorAll('.lg-mirror, .lg-ripples').forEach((n) => n.remove());
@@ -523,8 +550,6 @@
       });
       this.mirrorLens.replaceChildren(clone);
       this.mirrorClone = clone;
-      const scrollers = (n) => (n.matches(SCROLLER) ? [n] : []).concat(Array.from(n.querySelectorAll(SCROLLER)));
-      this._scrollers = [scrollers(src), scrollers(clone)];
       this._mirrorPos = '';
       this.syncMirror();
     }
@@ -561,11 +586,9 @@
         this.mirrorClone.style.width = src.offsetWidth + 'px';
         this.mirrorClone.style.height = src.offsetHeight + 'px';
       }
-      const [from, to] = this._scrollers;
-      for (let i = 0; i < from.length; i++) {
-        if (!to[i]) continue;
-        if (to[i].scrollTop !== from[i].scrollTop) to[i].scrollTop = from[i].scrollTop;
-        if (to[i].scrollLeft !== from[i].scrollLeft) to[i].scrollLeft = from[i].scrollLeft;
+      for (const [from, to] of this._scrollers) {
+        if (to.scrollTop !== from.scrollTop) to.scrollTop = from.scrollTop;
+        if (to.scrollLeft !== from.scrollLeft) to.scrollLeft = from.scrollLeft;
       }
     }
 
