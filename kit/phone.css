@@ -1,0 +1,32 @@
+/* 3D iPhone (kit/phone.js) */
+.p3d { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.p3d.is-turning { cursor: grabbing; }
+.p3d.is-flat { cursor: default; }
+.p3d__gl { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.p3d.is-3d .p3d__gl { opacity: 1; }
+.p3d__poster { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translate(-50%, 0); pointer-events: none; }
+.p3d.is-3d .p3d__poster { display: none; }
+
+/* 화면: 375 × 812pt 그대로 두고, 행렬로만 휴대폰에 맞춥니다 */
+.p3d__plane, .p3d__float { position: absolute; left: 0; top: 0; width: 375px; height: 812px; transform-origin: 0 0; cursor: default; }
+/* 투명도를 아주 조금 낮춰 앱 전체를 한 장으로 합친 뒤 기울입니다.
+   그러지 않으면 Chromium이 유리 필터만 기울지 않은 네모로 그립니다 */
+.p3d__app { position: absolute; inset: 0; border-radius: 58px; opacity: .999; }
+.p3d .scroller { overscroll-behavior: auto; }
+.p3d__wake { position: absolute; z-index: 60; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 58px; background: none; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.p3d__wake:focus-visible { outline: 4px solid #0a84ff; outline-offset: 8px; }
+
+/* 층 나누기: 떠오른 유리와 그 그림자 */
+.p3d__float { pointer-events: none; opacity: .999; --top: 0px; container-type: inline-size; }
+/* 화면에 남은 원래 유리는 감춥니다. visibility만으로는 거울 방식의 필터가 검게 남으므로 투명하게 만듭니다 */
+.p3d.is-apart .p3d__app .mapp__nav, .p3d.is-apart .p3d__app .mapp__bars { opacity: 0; visibility: hidden; }
+.p3d__casts { position: absolute; inset: 0; border-radius: 58px; overflow: hidden; pointer-events: none; }
+.p3d__casts[hidden] { display: none; }
+.p3d__casts i { position: absolute; border-radius: 999px; background: rgb(0 0 0 / .3); filter: blur(13px); transform: translateY(var(--drop, 0)); }
+
+/* 스스로 써 보일 때의 손가락 자국 */
+.p3d__touch { position: absolute; z-index: 50; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: rgb(110 110 118 / .38); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5), 0 0 0 .5px rgb(0 0 0 / .18); opacity: 0; pointer-events: none; transition: opacity .16s; }
+.p3d__touch.is-on { opacity: 1; }
+
+/* 뒤쪽 벽에 지는 그림자 하나 */
+.p3d__shadow { position: absolute; left: 0; top: 0; width: 375px; height: 812px; border-radius: 74px; transform-origin: 0 0; background: rgb(0 0 0 / .2); filter: blur(44px); pointer-events: none; }
