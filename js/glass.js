@@ -11,6 +11,9 @@
  * 유리 뒤에 있는 요소(mirror 옵션)를 복제해 유리 안에 같은 위치로 깔고,
  * 그 복제본에 일반 filter: url(#필터)를 겁니다. 거울 대상이 없는 유리는 blur() 대체 스타일로 보입니다.
  *
+ * pill 옵션을 켜면 양 끝이 반원인 알약 모양 전용 맵을 씁니다. 왼쪽 끝·가운데·오른쪽 끝 세 조각을 따로 그려 두고
+ * 너비와 높이가 바뀌면 조각의 자리만 옮기므로, 탭 막대가 줄어드는 동안에도 맵을 다시 만들지 않습니다.
+ *
  * ripple 옵션을 켜면 누른 자리에서 물결이 번집니다. 동심원 물결을 그린 두 번째 변위 맵을
  * 누른 점에 놓고, 크기를 키우면서 세기를 줄여 배경을 출렁이게 합니다.
  */
@@ -37,9 +40,10 @@
     }
   })();
 
-  const mirrorSupported = !supported && (() => {
+  const canMirror = (() => {
     try { return CSS.supports('filter', 'url(#lg)'); } catch (e) { return false; }
   })();
+  const mirrorSupported = !supported && canMirror;
 
   const reducedMotion = () =>
     (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) ||
@@ -125,6 +129,62 @@
     return url;
   }
 
+  /* ---------- 알약 모양 맵 ----------
+     지름이 PILL인 원을 한 번 그려 반으로 가르면 양 끝, 가운데 한 줄을 늘이면 몸통이 됩니다.
+     ratio = 베젤 폭 ÷ 반지름. 높이가 달라도 비율이 같으면 같은 그림을 다시 씁니다. */
+  const PILL = 256;
+  const pillCache = new Map();
+  function pillMaps(ratio) {
+    const key = ratio.toFixed(2);
+    let maps = pillCache.get(key);
+    if (maps) return maps;
+    const r = PILL / 2;
+    const b = Math.max(1, r * +key);
+    const paint = (w, fx) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = PILL;
+      const ctx = canvas.getContext('2d');
+      const img = ctx.createImageData(w, PILL);
+      const d = img.data;
+      for (let j = 0; j < PILL; j++) {
+        const py = j + 0.5 - r;
+        for (let i = 0; i < w; i++) {
+          const px = fx(i);
+          const l = Math.hypot(px, py) || 1;
+          const t = Math.max(0, Math.min(1, 1 + (l - r) / b));
+          const m = 1 - Math.sqrt(1 - t * t);
+          const o = (j * w + i) * 4;
+          d[o] = 128 - (px / l) * m * 127;
+          d[o + 1] = 128 - (py / l) * m * 127;
+          d[o + 2] = 128;
+          d[o + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      return canvas.toDataURL('image/png');
+    };
+    maps = { left: paint(r, (i) => i + 0.5 - r), mid: paint(4, () => 0), right: paint(r, (i) => i + 0.5) };
+    pillCache.set(key, maps);
+    return maps;
+  }
+  // 세 조각의 자리. 가운데 조각은 1px씩 겹쳐 이음매가 보이지 않게 합니다
+  function pillSlices(w, h) {
+    const cap = Math.min(w, h) / 2;
+    return { left: [0, cap], mid: [cap - 1, Math.max(2, w - cap * 2 + 2)], right: [w - cap, cap] };
+  }
+
+  // el이 root 안에서 놓인 자리(px). 변형(transform)은 빼고 배치만 봅니다
+  function placeIn(el, root) {
+    let x = 0;
+    let y = 0;
+    for (let n = el; n && n !== root; n = n.offsetParent) {
+      x += n.offsetLeft + (n === el ? 0 : n.clientLeft);
+      y += n.offsetTop + (n === el ? 0 : n.clientTop);
+    }
+    return [x, y];
+  }
+
   function readRadius(el, w, h) {
     const first = getComputedStyle(el).borderTopLeftRadius.split(' ')[0];
     let r = parseFloat(first) || 0;
@@ -201,7 +261,16 @@
       }
     }
     out.push(`<feGaussianBlur in="${src}" stdDeviation="${o.blur}" edgeMode="duplicate" result="blur"/>`);
-    out.push(`<feImage href="${href}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>`);
+    if (o.pill) {
+      const at = pillSlices(w, h);
+      out.push('<feFlood flood-color="#808080" flood-opacity="1" result="flat"/>');
+      for (const k of ['mid', 'left', 'right']) {
+        out.push(`<feImage href="${typeof href === 'string' ? href : href[k]}" x="${at[k][0]}" y="0" width="${at[k][1]}" height="${h}" preserveAspectRatio="none" result="${k}"/>`);
+      }
+      out.push('<feMerge result="map"><feMergeNode in="flat"/><feMergeNode in="mid"/><feMergeNode in="left"/><feMergeNode in="right"/></feMerge>');
+    } else {
+      out.push(`<feImage href="${href}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>`);
+    }
     if (o.dispersion > 0 && S > 0) {
       const spread = o.dispersion * 0.18;
       for (const [n, dir, matrix] of CHANNELS) {
@@ -214,11 +283,30 @@
     } else {
       out.push(`<feDisplacementMap in="blur" in2="map" scale="${S}" xChannelSelector="R" yChannelSelector="G" result="refract"/>`);
     }
-    out.push(`<feColorMatrix in="refract" type="saturate" values="${o.saturation}"/>`);
+    // 번짐: 또렷한 상과 넓게 흐린 상을 섞습니다. soft = [흐림 반경, 어두운 곳에서 또렷한 상의 비율, 흰 곳에서의 비율]
+    // 흰 화면 위의 검은 글자는 옅어지고, 색이 있는 곳에서는 무늬가 살아 있습니다.
+    // 흐린 상은 가장자리에서 투명해지므로 불투명도를 1로 되돌려 색만 남깁니다
+    let mixed = 'refract';
+    if (o.soft) {
+      const [radius, dark, light] = o.soft;
+      const k = (v) => +v.toFixed(3);
+      out.push(`<feGaussianBlur in="refract" stdDeviation="${radius}" result="wide"/>`);
+      out.push('<feComponentTransfer in="wide" result="soft"><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer>');
+      out.push(`<feComposite in="refract" in2="soft" operator="arithmetic" k1="${k(light - dark)}" k2="${k(dark)}" k3="${k(1 - light)}" k4="0" result="mixed"/>`);
+      mixed = 'mixed';
+    }
+    // 톤 곡선: 뒤가 어둡든 밝든 유리 위의 글자가 읽히도록 밝기 범위를 좁힙니다 (채널별 표, 0→1을 고르게 나눈 값).
+    // 채도는 그다음에 올립니다. 흰 바탕은 그대로 두고 색만 진해집니다
+    if (o.tone) {
+      out.push(`<feComponentTransfer in="${mixed}" result="toned">` + ['R', 'G', 'B'].map((c) => `<feFunc${c} type="table" tableValues="${o.tone.join(' ')}"/>`).join('') + '</feComponentTransfer>');
+      mixed = 'toned';
+    }
+    out.push(`<feColorMatrix in="${mixed}" type="saturate" values="${o.saturation}"/>`);
     return (pretty ? '  ' : '') + out.join(nl);
   }
 
   /* ---------- 거울 방식 (Safari · Firefox) ---------- */
+  const SCROLLER = '.scroller, [data-scroll]'; // 복제본이 스크롤 위치를 따라가야 하는 요소
   const mirrors = new Set();
   let mirrorRaf = 0;
 
@@ -272,8 +360,10 @@
     constructor(el, opts) {
       this.el = el;
       this.opts = Object.assign({}, DEFAULTS, opts);
-      this.mirrorSource = mirrorSupported && this.opts.mirror ? this.opts.mirror : null;
-      delete this.opts.mirror;
+      // copy: Chromium에서도 거울 방식을 씁니다. 뒤 화면과 다른 층으로 떨어져 있어 backdrop-filter가 닿지 않는 유리에 필요합니다
+      this.mirrorSource = (mirrorSupported || (this.opts.copy && canMirror)) && this.opts.mirror ? this.opts.mirror : null;
+      this.root = this.opts.root || null; // 지정하면 화면 좌표 대신 root 안의 배치로 자리를 맞춥니다 (3D로 기울어진 화면용)
+      ['mirror', 'root', 'copy'].forEach((k) => delete this.opts[k]);
       this.id = 'lg-' + ++uid;
       this.mapURL = '';
       this.size = { w: 0, h: 0, r: 0, bezel: 0 };
@@ -301,7 +391,7 @@
     }
 
     set(next) {
-      if (next && 'mirror' in next) { next = Object.assign({}, next); delete next.mirror; }
+      if (next && ('mirror' in next || 'root' in next)) { next = Object.assign({}, next); ['mirror', 'root', 'copy'].forEach((k) => delete next[k]); }
       Object.assign(this.opts, next);
       this.render();
       this.apply();
@@ -318,8 +408,8 @@
     get mode() {
       // 굴절이 0인 유리(투명한 수면 같은 것)도 물결이 퍼지는 동안에는 필터를 겁니다
       if (!this.opts.active || (this.opts.refraction <= 0 && !this._ripples.some(Boolean))) return 'none';
-      if (supported) return 'backdrop';
-      return this.mirrorSource ? 'mirror' : 'none';
+      if (this.mirrorSource) return 'mirror';
+      return supported ? 'backdrop' : 'none';
     }
 
     get refracting() {
@@ -352,22 +442,38 @@
       this.mirrorLens = lens;
       this.reclone();
 
+      this.watchMirror();
+      mirrors.add(this);
+      if (mirrorIO) mirrorIO.observe(this.el);
+      else this._mirrorVisible = true;
+      kickMirrors();
+    }
+
+    /** 유리 뒤의 화면이 통째로 바뀌었을 때(탭 이동 등) 거울 대상을 갈아 끼웁니다. */
+    setMirror(source) {
+      if (!this.mirrorSource || !source || source === this.mirrorSource) return this;
+      this.mirrorSource = source;
+      if (this._mo) this._mo.disconnect();
+      this.reclone();
+      this.watchMirror();
+      kickMirrors();
+      return this;
+    }
+
+    watchMirror() {
       // 뒤쪽 내용이 바뀌면(배경 교체, 사진 추가 등) 복제본을 다시 만듭니다
       let t = 0;
       this._mo = new MutationObserver((list) => {
         const relevant = list.some((m) => {
           const n = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+          if (m.attributeName === 'class' && n.classList.contains('press')) return false; // 누르는 동안의 크기 변화
           return n && !this.el.contains(n) && !n.closest('.lg-mirror, .lg-ripples');
         });
         if (!relevant) return;
         clearTimeout(t);
         t = setTimeout(() => this.reclone(), 60);
       });
-      this._mo.observe(this.mirrorSource, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'src', 'hidden'] });
-      mirrors.add(this);
-      if (mirrorIO) mirrorIO.observe(this.el);
-      else this._mirrorVisible = true;
-      kickMirrors();
+      this._mo.observe(this.mirrorSource, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'src', 'hidden', 'playing'] });
     }
 
     reclone() {
@@ -378,6 +484,7 @@
       clone.querySelectorAll('.lg-mirror, .lg-ripples').forEach((n) => n.remove());
       clone.removeAttribute('id');
       clone.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+      clone.querySelectorAll('img[loading]').forEach((n) => { n.removeAttribute('loading'); n.decoding = 'sync'; }); // 다시 복제할 때 깜빡이지 않게
       clone.setAttribute('inert', '');
       clone.classList.add('lg-mirror__src');
       Object.assign(clone.style, {
@@ -392,7 +499,8 @@
       });
       this.mirrorLens.replaceChildren(clone);
       this.mirrorClone = clone;
-      this._scrollers = [Array.from(src.querySelectorAll('.scroller')), Array.from(clone.querySelectorAll('.scroller'))];
+      const scrollers = (n) => (n.matches(SCROLLER) ? [n] : []).concat(Array.from(n.querySelectorAll(SCROLLER)));
+      this._scrollers = [scrollers(src), scrollers(clone)];
       this._mirrorPos = '';
       this.syncMirror();
     }
@@ -402,15 +510,24 @@
       if (!this.mirrorClone || this.mirrorWrap.hidden) return;
       const src = this.mirrorSource;
       const el = this.el;
-      const sr = src.getBoundingClientRect();
-      const er = el.getBoundingClientRect();
-      if (!er.width) return;
-      const kx = er.width / el.offsetWidth || 1;
-      const ky = er.height / el.offsetHeight || 1;
-      const ex = er.left + er.width / 2 - (el.offsetWidth * kx) / 2;
-      const ey = er.top + er.height / 2 - (el.offsetHeight * ky) / 2;
-      const dx = (sr.left - ex) / kx;
-      const dy = (sr.top - ey) / ky;
+      let dx;
+      let dy;
+      if (this.root) {
+        const [ax, ay] = placeIn(src, this.root);
+        const [bx, by] = placeIn(el, this.root);
+        dx = ax - bx;
+        dy = ay - by;
+      } else {
+        const sr = src.getBoundingClientRect();
+        const er = el.getBoundingClientRect();
+        if (!er.width) return;
+        const kx = er.width / el.offsetWidth || 1;
+        const ky = er.height / el.offsetHeight || 1;
+        const ex = er.left + er.width / 2 - (el.offsetWidth * kx) / 2;
+        const ey = er.top + er.height / 2 - (el.offsetHeight * ky) / 2;
+        dx = (sr.left - ex) / kx;
+        dy = (sr.top - ey) / ky;
+      }
       const pos = dx.toFixed(1) + ',' + dy.toFixed(1);
       if (pos !== this._mirrorPos) {
         this._mirrorPos = pos;
@@ -422,7 +539,9 @@
       }
       const [from, to] = this._scrollers;
       for (let i = 0; i < from.length; i++) {
-        if (to[i] && to[i].scrollTop !== from[i].scrollTop) to[i].scrollTop = from[i].scrollTop;
+        if (!to[i]) continue;
+        if (to[i].scrollTop !== from[i].scrollTop) to[i].scrollTop = from[i].scrollTop;
+        if (to[i].scrollLeft !== from[i].scrollLeft) to[i].scrollLeft = from[i].scrollLeft;
       }
     }
 
@@ -554,11 +673,37 @@
       const w = Math.round(el.offsetWidth);
       const h = Math.round(el.offsetHeight);
       if (!w || !h) return;
+      if (this.opts.pill) { this.renderPill(w, h); return; }
       const r = readRadius(el, w, h);
       const bezel = Math.min(this.opts.bezel, Math.min(w, h) / 2);
       this.size = { w, h, r, bezel };
       this.mapURL = getMap(w, h, r, bezel);
       this.filter.innerHTML = primitives(this.opts, w, h, this.mapURL, false);
+    }
+
+    renderPill(w, h) {
+      const { bezel, refraction, blur, dispersion, saturation } = this.opts;
+      // 비율은 처음 크기에서 정해 두고, 크기가 변해도 바꾸지 않습니다
+      if (!this._pillRatio || this._pillBezel !== bezel) {
+        this._pillBezel = bezel;
+        this._pillRatio = Math.min(1, bezel / (h / 2));
+      }
+      this.size = { w, h, r: h / 2, bezel: (this._pillRatio * h) / 2 };
+      const key = [this._pillRatio.toFixed(2), refraction, blur, dispersion, saturation, this.opts.tone, this.opts.soft].join('|');
+      const maps = pillMaps(this._pillRatio);
+      this.mapURL = maps.left;
+      if (key !== this._pillKey) {
+        this._pillKey = key;
+        this.filter.innerHTML = primitives(this.opts, w, h, maps, false);
+        this._slices = ['left', 'mid', 'right'].map((k) => [k, this.filter.querySelector(`[result="${k}"]`)]);
+        return;
+      }
+      const at = pillSlices(w, h);
+      for (const [k, n] of this._slices) {
+        n.setAttribute('x', at[k][0]);
+        n.setAttribute('width', at[k][1]);
+        n.setAttribute('height', h);
+      }
     }
 
     /** 지금 적용된 필터를 사람이 읽을 수 있는 SVG 코드로 돌려줍니다 (맵 데이터는 줄여서 표시). */
@@ -582,7 +727,7 @@
       mirrors.delete(this);
       if (this.mirrorWrap) this.mirrorWrap.remove();
       this.el.style.backdropFilter = '';
-      this.el.classList.remove('lg-refract');
+      this.el.classList.remove('lg-refract', 'lg-mirror-on');
       this.filter.remove();
       delete this.el.__glass;
     }
