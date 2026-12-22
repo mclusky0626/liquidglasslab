@@ -1,0 +1,25 @@
+/* 음악 앱 페이지
+   좁은 화면: 앱이 화면 전체를 씁니다
+   넓은 화면: 회색 바탕 하나에 3D iPhone 한 대 */
+.page-app { margin: 0; background: var(--paper); }
+.player { position: relative; height: calc(100svh - 52px); overflow: clip; }
+.player__stage { position: absolute; inset: 0; }
+.player__bar { position: absolute; z-index: 4; right: 22px; bottom: 22px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.player__hint { margin: 0 4px 6px; white-space: pre-line; font-size: 14px; line-height: 1.45; color: var(--mute-strong); text-align: right; }
+.player__hint:empty { display: none; }
+
+/* 컴포넌트 표시: 시트의 컴포넌트 세트와 같은 보라 점선 */
+.is-parts [data-part] { outline: 2px dashed #8a38f5; outline-offset: 1px; border-radius: 4px; }
+.is-parts [data-tone="dark"] [data-part] { outline-color: rgb(255 255 255 / .75); }
+.is-parts :is(glass-tab-bar, glass-mini-player, glass-button-group)[data-part] { border-radius: 31px; }
+.is-parts :is(glass-button, glass-avatar)[data-part] { border-radius: 50%; }
+.is-parts [data-part].is-over { outline: 3px solid #8a38f5; }
+.is-parts .mapp, .is-parts .mapp * { cursor: pointer; }
+.parts__tag { position: absolute; z-index: 70; left: 0; top: 0; padding: 0 7px; border-radius: 4px; background: #8a38f5; color: #fff; font: 600 12px/20px var(--font); white-space: nowrap; pointer-events: none; }
+.parts__tag[hidden] { display: none; }
+
+.is-full, .is-full body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.is-full .localnav, .is-full .player__bar { display: none; }
+.is-full .player { position: fixed; inset: 0; height: auto; background: var(--white); }
+.is-full .player__stage { max-width: 520px; margin-inline: auto; }
+.is-full body::before { display: none; }

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 줄무늬 위에 놓인 유리알 하나: 가운데는 커 보이고 가장자리에서 휩니다 -->
+  <clipPath id="a"><rect width="64" height="64" rx="14.5"/></clipPath>
+  <clipPath id="b"><circle cx="32" cy="32" r="19"/></clipPath>
+  <g clip-path="url(#a)">
+    <path fill="#f5f5f7" d="M0 0h64v64H0z"/>
+    <path fill="#1d1d1f" d="M0 5h64v6H0zM0 17h64v6H0zM0 29h64v6H0zM0 41h64v6H0zM0 53h64v6H0z"/>
+    <g clip-path="url(#b)">
+      <path fill="#fff" d="M12 12h40v40H12z"/>
+      <path fill="#0071e3" d="M12 27.4c7-1 33-1 40 0v9.2c-7 1-33 1-40 0zM12 22.6c5-6.6 35-6.6 40 0v-4.2c-6-7-34-7-40 0zM12 41.4c5 6.6 35 6.6 40 0v4.2c-6 7-34 7-40 0z"/>
+    </g>
+    <circle cx="32" cy="32" r="19" fill="none" stroke="#1d1d1f" stroke-width="1.6"/>
+  </g>
+</svg>

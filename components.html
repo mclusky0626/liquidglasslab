@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>컴포넌트 · Liquid Glass</title>
+  <meta name="description" content="애플뮤직 화면을 재어 만든 리퀴드 글래스 컴포넌트 17개. 속성을 바꾸면 그 자리에서 바뀌고, 코드를 바로 가져갈 수 있습니다.">
+  <meta name="theme-color" content="#f5f5f7">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="kit/kit.css">
+  <link rel="stylesheet" href="kit/app.css">
+  <link rel="stylesheet" href="kit/phone.css">
+  <link rel="stylesheet" href="kit/sheet.css">
+</head>
+<body class="page-sheet">
+
+<nav class="localnav" id="localnav" aria-label="Liquid Glass">
+  <div class="localnav__inner">
+    <a class="localnav__title" href="./">Liquid Glass</a>
+    <div class="localnav__menu">
+      <button class="localnav__chevron" type="button" aria-expanded="false" aria-controls="localnav-links" aria-label="메뉴 열기">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <ul class="localnav__links" id="localnav-links">
+        <li><a href="./">개요</a></li>
+        <li><a class="is-current" href="components.html" aria-current="page">컴포넌트</a></li>
+        <li><a href="lab.html">원리</a></li>
+        <li><a href="guide/">코딩 가이드</a></li>
+      </ul>
+      <a class="btn btn--sm" href="music.html">앱 열기</a>
+    </div>
+  </div>
+</nav>
+
+<main class="sheet" id="sheet"></main>
+
+<script src="js/glass.js"></script>
+<script src="js/nav.js"></script>
+<script src="kit/icons.js"></script>
+<script src="kit/data.js"></script>
+<script src="kit/kit.js"></script>
+<script src="kit/app.js"></script>
+<script src="kit/phone.js"></script>
+<script src="kit/sheet.js"></script>
+<script>Sheet.mount(document.getElementById('sheet'));</script>
+</body>
+</html>

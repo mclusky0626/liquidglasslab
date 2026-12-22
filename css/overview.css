@@ -1,355 +1,157 @@
 /* =====================================================================
    Liquid Glass · 개요
-   실험실(lab.html)과 같은 리듬 — 검정 · 흰색 · #f5f5f7 띠, 크고 굵은 헤드라인 — 위에
-   설명은 짧게, 직접 만져 보는 무대는 크게 놓습니다. 토큰과 유리 컴포넌트는 style.css를 그대로 씁니다.
+   바탕은 단색 하나입니다. 색은 휴대폰과 앨범 커버에서만 나옵니다.
+   토큰과 유리는 style.css, 컴포넌트는 kit/ 의 것을 그대로 씁니다.
    ===================================================================== */
 
-/* ---------- 히어로 ---------- */
-.ov-hero { padding-block: clamp(48px, 6vw, 80px) clamp(56px, 7vw, 96px); }
-.ov-hero__head { text-align: center; }
-.ov-hero__name {
-  margin: 0;
-  font-size: clamp(21px, 1rem + 1vw, 32px);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  animation: rise .9s var(--ease) both;
-}
-.ov-hero__title {
-  margin: 6px 0 0;
-  font-size: clamp(56px, 1.4rem + 6.6vw, 112px);
-  line-height: 1;
-  font-weight: 800;
-  letter-spacing: -0.055em;
-  animation: rise .9s .08s var(--ease) both;
-}
-.ov-hero__sub {
-  margin: 26px auto 0;
-  max-width: 27em;
-  font-size: clamp(17px, .95rem + .45vw, 22px);
-  line-height: 1.45;
-  font-weight: 600;
-  color: var(--fg-2);
-  animation: rise .9s .16s var(--ease) both;
-}
-.ov-hero__cta {
-  margin-top: 30px;
+/* ---------- 1 휴대폰 ----------
+   넓은 화면: 붙박인 무대 위로 글이 지나갑니다
+   좁은 화면: 글이 무대 아래쪽에 카드로 붙습니다 */
+.tour { --top: 52px; --stage: calc(100svh - var(--top)); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--paper); }
+.tour__stage, .tour__over { grid-area: 1 / 1 / 3 / 2; position: sticky; top: var(--top); height: var(--stage); }
+.tour__stage { overflow: clip; }
+.tour__over { z-index: 3; pointer-events: none; }
+.tour__phone { position: absolute; inset: 0; }
+.tour__intro { grid-area: 1 / 1; }
+.tour__steps { grid-area: 2 / 1; }
+.tour__intro, .tour__steps { position: relative; z-index: 2; pointer-events: none; }
+.tour__card a { pointer-events: auto; }
+/* margin-inline: auto가 걸린 격자 칸은 저절로 늘어나지 않으므로 너비를 적어 둡니다 */
+.tour__intro, .tour__step {
+  width: 100%;
+  min-height: var(--stage);
+  max-width: calc(var(--w-wide) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px));
   display: flex;
-  flex-wrap: wrap;
-  gap: 14px 28px;
   align-items: center;
-  justify-content: center;
-  animation: rise .9s .24s var(--ease) both;
 }
-.ov-hero .ov-stage { margin-top: clamp(36px, 4.5vw, 56px); }
+.tour__steps { padding-bottom: 12svh; }
+.tour__step { min-height: calc(var(--stage) + 18svh); }
+.tour__card { width: min(42%, 27em); }
+.tour__title { margin: 0; font-size: clamp(56px, 1.4rem + 5.6vw, 108px); line-height: 1; font-weight: 800; letter-spacing: -.055em; }
+.tour__card h2 { margin: 0; font-size: clamp(34px, 1rem + 2.9vw, 60px); line-height: 1.08; font-weight: 700; letter-spacing: -.04em; }
+.tour__card p { margin: 22px 0 0; font-size: clamp(17px, .95rem + .3vw, 20px); line-height: 1.5; color: var(--mute-strong); }
+.tour__card strong { color: var(--ink); font-weight: 600; }
+.tour__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 
-/* ---------- 무대 공용 ---------- */
-.ov-stage { aspect-ratio: 16 / 9; touch-action: pan-y; background: #1d1d1f; }
-.ov-stage--hero { aspect-ratio: 2 / 1; }
+/* 무대 아래쪽 단추 (.tbtn은 style.css) */
+.tour__bar { position: absolute; pointer-events: auto; bottom: 22px; right: max(22px, calc((100% - var(--w-wide)) / 2 - 130px)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+/* 층 이름표: 휴대폰의 그 자리를 따라다닙니다 */
+.tour__marks { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.tour__marks.is-on { opacity: 1; transition: opacity .4s .7s; }
+.tour__marks span { position: absolute; left: 0; top: 0; padding-left: 58px; font-size: 15px; line-height: 18px; font-weight: 700; white-space: nowrap; translate: 0 -9px; }
+.tour__marks span::before { content: ""; position: absolute; left: 0; top: 9px; width: 48px; height: 1px; background: var(--ink); }
+.tour__marks small { display: block; font-size: 13px; line-height: 17px; font-weight: 400; color: var(--mute-strong); }
 
-.ov-hint {
-  margin: 18px 0 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--fg-2);
-  transition: opacity .5s var(--ease);
-}
-.ov-hint.is-done { opacity: .4; }
-.ov-caption { margin: 14px 0 0; text-align: center; font-size: 13px; font-weight: 500; color: var(--fg-2); }
-.ov-more-link { margin: 22px 0 0; text-align: center; }
+/* 좁은 화면: 카드 네 장을 화면 아래 한자리에 겹쳐 두고, 지금 단계의 카드만 보입니다 */
+@media (max-width: 899px) and (min-height: 481px) {
+  .tour__stage, .tour__over { grid-area: 2 / 1; }
+  .tour__intro { min-height: 0; padding-block: 44px 12px; }
+  .tour__intro .tour__card { width: 100%; max-width: 34em; }
+  .tour__title { font-size: clamp(56px, 17vw, 92px); }
 
-.ov-controls {
-  margin-top: 22px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 14px 28px;
+  .tour__steps { margin-top: 62svh; padding: 0; }
+  .tour__step { min-height: 0; padding: 12px; }
+  .tour__step .tour__card { width: 100%; max-width: 520px; margin: 0 auto; padding: 18px 20px 10px; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 10px 30px rgb(0 0 0 / .08); }
+  .tour__card h2 { font-size: 25px; line-height: 1.2; letter-spacing: -.03em; }
+  .tour__card h2 br { display: none; }
+  .tour__step .tour__card p { margin-top: 7px; font-size: 15px; }
+  .tour__step .tour__card p:last-child { display: flex; align-items: center; min-height: 44px; margin-top: 4px; padding-right: 100px; }
+
+  .is-live .tour__steps { display: grid; height: calc(4 * (var(--stage) + 24svh)); align-items: end; }
+  .is-live .tour__step { display: contents; }
+  .is-live .tour__step .tour__card { grid-area: 1 / 1; position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: calc(100% - 24px); margin-bottom: 12px; opacity: 0; visibility: hidden; transition: opacity .22s, visibility 0s .22s; }
+  .is-live .tour__step.is-now .tour__card { opacity: 1; visibility: visible; transition: opacity .3s .12s, visibility 0s .12s; }
+  .is-live.is-using .tour__step .tour__card { opacity: 0; visibility: hidden; transition: opacity .16s, visibility 0s .16s; }
+
+  /* 단추는 카드 오른쪽 아래에. 앱을 쓰는 동안에는 무대 위쪽으로 옮깁니다 */
+  .tour__over { top: auto; bottom: 0; height: 0; align-self: end; }
+  .tour__bar { right: calc(50% - min(50% - 12px, 260px) + 10px); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); flex-direction: row; gap: 4px; }
+  .tour.is-intro .tour__bar { display: none; }
+  .tbtn { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 22px; background: #f0f0f2; box-shadow: none; }
+  .tbtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .is-using .tour__over { top: var(--top); bottom: auto; height: var(--stage); align-self: start; }
+  .tour.is-using .tour__bar { display: flex; top: 8px; bottom: auto; right: 12px; gap: 8px; }
+  .is-using .tbtn { width: auto; padding: 0 16px 0 11px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .1); }
+  .is-using .tbtn span { position: static; width: auto; height: auto; clip-path: none; }
+
+  .tour__marks span { font-size: 13px; line-height: 16px; padding-left: 24px; }
+  .tour__marks span::before { width: 18px; top: 8px; }
+  .tour__marks small { font-size: 12px; line-height: 15px; }
 }
-.ov-readout {
-  margin: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--fg-2);
-}
+
+/* ---------- 2 컴포넌트 미리보기 ---------- */
+.peek.sheet { grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto; border-radius: var(--r-card); overflow: hidden; }
+.peek .canvas { padding: clamp(14px, 2.4vw, 32px); }
+.peek .set__frame { justify-content: center; }
+.peek.sheet > .insp { position: static; height: auto; max-height: none; }
+.peek .insp__part:last-child { border-bottom: 0; }
+
+/* ---------- 3 재질 ---------- */
+.section--tight { padding-top: 0; }
+.ov-stage { aspect-ratio: 16 / 9; touch-action: pan-y; background: #e4e4e8; }
+.ov-more-link { margin: 26px 0 0; text-align: center; }
+.ov-controls { margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 28px; }
+.ov-readout { margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--fg-2); }
 .ov-readout b { font-size: 20px; color: var(--fg); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.ov-readout span { font-weight: 500; }
 
-/* 끌 수 있는 유리 공용 */
+.wall { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.1%; align-content: center; padding: 0 1.1%; background: var(--paper); }
+.wall img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 6%; object-fit: cover; }
+
 .ov-drag { position: absolute; left: 0; top: 0; cursor: grab; touch-action: none; }
 .ov-drag.is-dragging { cursor: grabbing; will-change: transform; }
-.ov-float { animation: ov-float 6s ease-in-out infinite; }
-.ov-float.is-held, .ov-float.is-dragging { animation-play-state: paused; }
-@keyframes ov-float {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -10px; }
-}
-
-/* ---------- 1 히어로 렌즈 ---------- */
-.ov-lens {
-  --g-tint: rgb(255 255 255 / .03);
-  --g-hi: .62;
-  --g-light-a: .14;
-  --g-blur: 6px;
-  --g-shadow: 0 22px 48px rgb(0 0 0 / .35), 0 2px 6px rgb(0 0 0 / .2);
-  width: clamp(220px, 30%, 400px);
-  aspect-ratio: 23 / 10;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-}
-.ov-lens:focus-visible { outline-offset: 6px; }
-
-/* ---------- 2 연못 ---------- */
-.ov-pond__scene { position: absolute; inset: 0; isolation: isolate; }
-.ov-pond {
-  position: absolute;
-  inset: 0;
-  isolation: isolate;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.ov-pond:focus-visible { outline: 2px solid #fff; outline-offset: -6px; border-radius: var(--r-card); }
-.ov-btns {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(16px, 3.4vw, 36px);
-  translate: -50% 0;
-  display: flex;
-  gap: 14px;
-}
-.ov-gbtn {
-  --g-tint: rgb(16 28 40 / .2);
-  --g-hi: .62;
-  --g-blur: 3px;
-  --g-shadow: 0 10px 26px rgb(0 0 0 / .25);
-  width: 72px;
-  height: 72px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: color .2s var(--ease);
-}
-.ov-gbtn svg { grid-area: 1 / 1; width: 28px; height: 28px; }
-.ov-gbtn .i-on { display: none; }
-.ov-gbtn[aria-pressed="true"] .i-on { display: block; }
-.ov-gbtn[aria-pressed="true"] .i-off { display: none; }
-.ov-gbtn[data-toggle="like"][aria-pressed="true"] { color: #ff375f; }
-
-/* ---------- 3 굴절 ---------- */
-.ov-bend-lens {
-  --g-tint: rgb(255 255 255 / .03);
-  --g-hi: .6;
-  --g-light-a: .1;
-  --g-blur: 2px;
-  --g-shadow: 0 18px 44px rgb(0 0 0 / .3);
-  width: clamp(200px, 32%, 420px);
-  aspect-ratio: 16 / 10;
-  border-radius: 44px;
-}
+.ov-bend-lens { --g-tint: transparent; width: clamp(200px, 34%, 440px); aspect-ratio: 16 / 9; border-radius: 48px; }
 .ov-bend-lens:focus-visible { outline-offset: 6px; }
 
-/* ---------- 4 유동성: SVG 끈적이 필터로 유리 조각을 이어 붙입니다 ---------- */
+.ov-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 24px; }
+.ov-half { display: flex; flex-direction: column; }
+.ov-half .copy { margin: 14px 0 26px; }
+.ov-half .ov-stage { aspect-ratio: 1; margin-top: auto; }
+.ov-half__foot { margin: 14px 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; font-size: 13px; color: var(--fg-2); }
+.ov-half__foot .link { font-size: 15px; }
+
+.ov-pond__scene { position: absolute; inset: 0; isolation: isolate; }
+.ov-pond { position: absolute; inset: 0; isolation: isolate; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ov-pond:focus-visible { outline: 2px solid #fff; outline-offset: -6px; border-radius: var(--r-card); }
+
+/* 유동성: SVG 끈적이 필터로 유리 조각을 이어 붙입니다 */
 .ov-blobs svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.ov-blob-handle {
-  position: absolute;
-  left: 0;
-  top: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  cursor: grab;
-  touch-action: none;
-  -webkit-tap-highlight-color: transparent;
-}
+.ov-blob-handle { position: absolute; left: 0; top: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .ov-blob-handle.is-dragging { cursor: grabbing; }
 .ov-blob-handle:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 
-/* ---------- 5 적응형 색조 ---------- */
-.ov-player {
-  width: min(86%, 340px);
-  padding: 22px;
-  border-radius: 34px;
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 16px 14px;
-  align-items: center;
-  --g-hi: .6;
-  --g-blur: 14px;
-  transition: color .35s var(--ease), background-color .35s var(--ease);
-}
-.ov-player.is-dark { --g-tint: rgb(24 24 28 / .26); color: #fff; }
-.ov-player.is-light { --g-tint: rgb(255 255 255 / .42); color: #1d1d1f; --g-hi: .8; }
-.ov-player:focus-visible { outline-offset: 6px; }
-.ov-player__art {
-  width: 64px;
-  height: 64px;
-  border-radius: 14px;
-  background: #12324a url("../assets/illust-underwater.jpg") center 40% / cover no-repeat;
-  box-shadow: 0 6px 16px rgb(0 0 0 / .22);
-}
-.ov-player__meta { display: grid; min-width: 0; }
-.ov-player__meta b { font-size: 19px; font-weight: 700; }
-.ov-player__meta span { font-size: 15px; opacity: .72; }
-.ov-player__bar { grid-column: 1 / -1; height: 5px; border-radius: 5px; background: currentColor; opacity: .32; overflow: hidden; }
-.ov-player__bar i { display: block; width: 42%; height: 100%; background: currentColor; border-radius: inherit; }
-.ov-player__ctrl { grid-column: 1 / -1; display: flex; justify-content: space-around; align-items: center; }
-.ov-player__ctrl svg { width: 28px; height: 28px; }
-.ov-player__ctrl .ov-player__play { width: 40px; height: 40px; }
+/* ---------- 4 더 알아보기 ---------- */
+.ov-links { margin: 28px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.ov-links a { display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr) 24px; align-items: baseline; gap: 4px 24px; padding: 22px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.ov-links b { font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
+.ov-links span { color: var(--mute-strong); }
+.ov-links a::after { content: "›"; justify-self: end; font-size: 24px; line-height: 1; color: var(--link-on-light); }
+.ov-links a:hover b { color: var(--link-on-light); }
 
-/* ---------- 6 탄성: 늘어나는 선택 표시가 있는 탭 바 ---------- */
-.ov-bar {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(18px, 4vw, 40px);
-  translate: -50% 0;
-  width: min(92%, 520px);
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-.ov-tabbar {
-  --g-tint: rgb(255 255 255 / .3);
-  --g-hi: .75;
-  --g-blur: 4px;
-  --g-shadow: 0 14px 34px rgb(0 0 0 / .22);
-  flex: 1;
-  min-width: 0;
-  height: 66px;
-  padding: 5px;
-  border-radius: 999px;
-  display: flex;
-  align-items: stretch;
-  color: #1d1d1f;
-  touch-action: pan-y;
-}
-.ov-tabbar__pill {
-  position: absolute;
-  z-index: 0;
-  left: 5px;
-  top: 5px;
-  bottom: 5px;
-  width: var(--pill-w, 25%);
-  border-radius: 999px;
-  background: rgb(255 255 255 / .62);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 2px 8px rgb(0 0 0 / .08);
-  transform: translateX(var(--pill-x, 0px)) scale(var(--pill-sx, 1), var(--pill-sy, 1));
-  transition: transform .55s var(--spring), background-color .2s var(--ease), box-shadow .2s var(--ease);
-  pointer-events: none;
-}
-.ov-tabbar.is-dragging .ov-tabbar__pill {
-  transition: transform .12s var(--ease), background-color .2s var(--ease), box-shadow .2s var(--ease);
-  background: rgb(255 255 255 / .28);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .95), inset 0 -1px 0 rgb(255 255 255 / .45), inset 0 0 0 1px rgb(255 255 255 / .6), 0 8px 22px rgb(0 0 0 / .14);
-}
-.ov-tab {
-  position: relative;
-  z-index: 1;
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: inherit;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: color .25s var(--ease);
-}
-.ov-tab svg { width: 24px; height: 24px; flex: none; }
-.ov-tab[aria-selected="true"] { color: #0066cc; }
-.ov-tab:focus-visible { outline-offset: -3px; }
-.ov-search {
-  --g-tint: rgb(255 255 255 / .3);
-  --g-hi: .75;
-  --g-blur: 4px;
-  --g-shadow: 0 14px 34px rgb(0 0 0 / .22);
-  flex: none;
-  width: 66px;
-  height: 66px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: #1d1d1f;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.ov-search svg { width: 24px; height: 24px; }
+/* ---------- 화면 아래에 뜨는 미니 플레이어 ---------- */
+.dock { position: fixed; z-index: 50; left: 50%; bottom: calc(21px + env(safe-area-inset-bottom, 0px)); width: min(333px, calc(100vw - 42px)); translate: -50% 0; }
+.dock glass-mini-player { width: 100%; animation: dock .5s cubic-bezier(.32, .72, 0, 1); }
+.dock .gk { --g-shadow: 0 6px 24px rgb(0 0 0 / .12); }
+@keyframes dock { from { transform: translateY(90px); } }
 
-/* ---------- 7 더 알아보기 ---------- */
-.ov-cards {
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-.ov-cards.wrap { padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
-.ov-card {
-  height: 100%;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  border-radius: var(--r-card);
-  background: var(--white);
-  color: var(--ink);
-  text-decoration: none;
-  overflow: hidden;
-  isolation: isolate;
-  transition: box-shadow .3s var(--ease);
-}
-.ov-card:hover { box-shadow: 0 10px 32px rgb(0 0 0 / .08); }
-.ov-card__media { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #d2d2d7; }
-.ov-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, center); transition: transform .6s var(--ease); }
-.ov-card:hover .ov-card__media img { transform: scale(1.03); }
-.ov-card__body { display: grid; align-content: start; gap: 10px; padding: 24px 26px 28px; }
-.ov-card__kicker { font-size: 13px; font-weight: 700; color: var(--mute-strong); }
-.ov-card__title { font-size: clamp(21px, 1rem + .6vw, 26px); line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
-.ov-card__copy { font-size: 15px; line-height: 1.55; color: var(--fg-2); }
-.ov-card__copy code { font-size: .86em; padding: .1em .35em; border-radius: 6px; background: var(--paper); }
-.ov-card__go { margin-top: 4px; font-size: 15px; color: var(--link-on-light); }
-.ov-card:hover .ov-card__go { text-decoration: underline; }
-
-/* ---------- 손쉬운 사용 ---------- */
-@media (prefers-reduced-motion: reduce) {
-  .ov-float { animation: none; }
-  .ov-hero__name, .ov-hero__title, .ov-hero__sub, .ov-hero__cta { animation: none; }
-}
+/* ---------- 손쉬운 사용 · 좁은 화면 ---------- */
+@media (prefers-reduced-motion: reduce) { .dock glass-mini-player { animation: none; } }
 @media (prefers-reduced-transparency: reduce) {
   .ov .glass { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: var(--g-solid) !important; }
-  .ov .lg-mirror { display: none; }
+  .ov .glass > .lg-mirror { display: none; }
 }
-
-/* ---------- 반응형 ---------- */
-@media (max-width: 833px) {
-  .ov-cards { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+@media (max-width: 1099px) {
+  .peek.sheet { grid-template-columns: minmax(0, 1fr); }
+  .peek.sheet > .insp { display: block; border-left: 0; border-top: 1px solid var(--ln); }
 }
 @media (max-width: 733px) {
-  .ov-stage, .ov-stage--hero { aspect-ratio: 4 / 5; }
-  .ov-lens { width: 62%; }
-  .ov-bend-lens { width: 64%; border-radius: 36px; }
-  .ov-gbtn { width: 58px; height: 58px; }
-  .ov-tabbar, .ov-search { height: 60px; }
-  .ov-search { width: 60px; }
-  .ov-tab span { font-size: 10px; }
+  .ov-stage--wall { aspect-ratio: 4 / 5; }
+  .wall { grid-template-columns: repeat(3, 1fr); gap: 2.4%; padding: 0 2.4%; }
+  .ov-bend-lens { width: 62%; border-radius: 36px; }
+  .ov-pair { grid-template-columns: minmax(0, 1fr); }
   .ov-readout { flex-wrap: wrap; justify-content: center; }
+  .ov-links a { grid-template-columns: minmax(0, 1fr) 20px; }
+  .ov-links span { grid-row: 2; font-size: 15px; }
+  .peek .canvas { padding: 10px; }
 }

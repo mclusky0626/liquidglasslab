@@ -4,22 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Liquid Glass</title>
-  <meta name="description" content="누르면 물결이 번지고, 가장자리에서 빛이 휘는 리퀴드 글래스를 직접 만져 보는 개요 페이지.">
-  <meta name="theme-color" content="#161617">
+  <meta name="description" content="애플뮤직의 리퀴드 글래스를 화면에서 재어 만든 컴포넌트 17개와, 그 컴포넌트로만 짠 음악 앱. 3D iPhone 위에서 바로 써 볼 수 있습니다.">
+  <meta name="theme-color" content="#f5f5f7">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="kit/kit.css">
+  <link rel="stylesheet" href="kit/app.css">
+  <link rel="stylesheet" href="kit/phone.css">
+  <link rel="stylesheet" href="kit/sheet.css">
   <link rel="stylesheet" href="css/overview.css">
 </head>
 <body class="ov">
 
-<!-- ============ 리본 ============ -->
-<div class="ribbon">
-  <p class="ribbon__text">이 페이지의 유리는 누르면 물결이 번집니다. 굴절은 Chrome과 Edge에서 가장 또렷합니다.<a class="fn-ref" href="#fn-1" aria-label="각주 1">1</a> <a class="ribbon__link" href="lab.html">원리 자세히 보기 ›</a></p>
-</div>
-
-<!-- ============ 로컬 내비게이션 ============ -->
 <nav class="localnav" id="localnav" aria-label="Liquid Glass">
   <div class="localnav__inner">
     <a class="localnav__title" href="./">Liquid Glass</a>
@@ -29,79 +29,101 @@
       </button>
       <ul class="localnav__links" id="localnav-links">
         <li><a class="is-current" href="./" aria-current="page">개요</a></li>
+        <li><a href="components.html">컴포넌트</a></li>
         <li><a href="lab.html">원리</a></li>
         <li><a href="guide/">코딩 가이드</a></li>
       </ul>
-      <a class="btn btn--sm" href="lab.html#build">직접 만들기</a>
+      <a class="btn btn--sm" href="music.html">앱 열기</a>
     </div>
   </div>
 </nav>
 
 <main id="top">
 
-<!-- ============ 히어로 ============ -->
-<section class="ov-hero band--black on-dark" aria-labelledby="ov-title">
-  <div class="wrap ov-hero__head">
-    <p class="ov-hero__name">Liquid Glass</p>
-    <h1 class="ov-hero__title" id="ov-title">유리인데,<br>물처럼.</h1>
-    <p class="ov-hero__sub">빛을 휘게 하고, 테두리에 빛을 맺고, 누르면 물결이 번집니다. 아래 유리를 눌러 보세요.</p>
-    <div class="ov-hero__cta">
-      <a class="btn" href="#touch">체험해 보기</a>
-      <a class="link" href="lab.html">원리 알아보기 ›</a>
+<!-- ============ 휴대폰 한 대로 보는 리퀴드 글래스 ============
+     무대는 붙박이고, 글이 지나가는 동안 휴대폰이 자세를 바꿉니다. 화면 속 앱은 진짜입니다 -->
+<section class="tour" id="tour" aria-labelledby="ov-title">
+  <header class="tour__intro">
+    <div class="tour__card">
+      <h1 class="tour__title" id="ov-title">유리인데, <br>물처럼.</h1>
+      <p>애플뮤직의 탭 막대와 미니 플레이어를 실제 화면에서 재어, 똑같이 움직이는 컴포넌트로 만들었습니다. <strong>휴대폰 화면을 눌러 써 보세요.</strong></p>
+      <p class="tour__cta"><a class="btn" href="components.html">컴포넌트 보기</a><a class="link" href="music.html">앱 전체 화면으로 ›</a></p>
+    </div>
+  </header>
+
+  <div class="tour__stage" id="stage">
+    <div class="tour__phone" id="phone"></div>
+    <div class="tour__marks" id="marks" aria-hidden="true">
+      <span data-at="glass">조작 층<small>유리</small></span>
+      <span data-at="page">내용 층<small>유리 없음</small></span>
     </div>
   </div>
-  <div class="wrap wrap--wide">
-    <div class="ov-stage ov-stage--hero stage" id="hero-stage">
-      <div class="bg"><img src="assets/photo-sf-dusk.jpg" alt="" width="1600" height="1248" fetchpriority="high" decoding="async" style="--pos: center 58%"></div>
-      <button class="ov-lens glass ov-float" id="hero-lens" type="button" aria-label="유리 렌즈. 누르면 물결이 번지고, 끌거나 화살표 키로 옮길 수 있습니다."></button>
+
+  <div class="tour__over">
+    <div class="tour__bar" data-keep-phone>
+      <a class="tbtn" id="ar" rel="ar" href="assets/phone/iphone-18-pro.usdz" hidden><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7.4l4.2 2.4v4.6L12 16.8l-4.2-2.4V9.8zM7.8 9.8L12 12.2l4.2-2.4M12 12.2v4.6M4 8V5.8A1.8 1.8 0 0 1 5.8 4H8M16 4h2.2A1.8 1.8 0 0 1 20 5.8V8M20 16v2.2a1.8 1.8 0 0 1-1.8 1.8H16M8 20H5.8A1.8 1.8 0 0 1 4 18.2V16'/%3E%3C/svg%3E" alt="" width="22" height="22"><span>AR로 놓아 보기</span></a>
+      <button class="tbtn" type="button" id="turn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 0 1 12.4-4.4M19 12a7 7 0 0 1-12.4 4.4M17.8 3.6v4.2h-4.2M6.2 20.4v-4.2h4.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>돌려 보기</span></button>
+      <button class="tbtn" type="button" id="demo" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5.5h2.6v13H8zM13.4 5.5H16v13h-2.6z" fill="currentColor"/><path class="i-play" d="M8 5.2v13.6l10.6-6.8z" fill="currentColor"/></svg><span>시연 멈추기</span></button>
+      <button class="tbtn tbtn--quit" type="button" id="quit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>그만 쓰기</span></button>
     </div>
-    <p class="ov-hint" id="hero-hint">
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.6-2.2L4.6 15a1.5 1.5 0 0 1 2.2-2L9 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      유리를 누르거나 끌어 보세요
-    </p>
+  </div>
+
+  <div class="tour__steps" id="steps">
+    <article class="tour__step" data-step="tabbar">
+      <div class="tour__card">
+        <h2>스크롤하면, <br>작아집니다.</h2>
+        <p>내용을 넘기는 동안 탭 막대는 지금 탭과 검색, 두 개의 원으로 접힙니다. 미니 플레이어는 그 사이로 내려오고, 위로 되돌리면 다시 펼쳐집니다.</p>
+        <p><a class="link" href="components.html#glass-tab-bar">탭 막대 살펴보기 ›</a></p>
+      </div>
+    </article>
+    <article class="tour__step" data-step="player">
+      <div class="tour__card">
+        <h2>누르면, <br>화면이 됩니다.</h2>
+        <p>재생 중인 곡은 탭 막대 위에 떠 있다가, 누르는 순간 그 자리에서 커져 ‘지금 재생 중’이 됩니다. 음악도 실제로 나옵니다.</p>
+        <p><a class="link" href="components.html#glass-mini-player">미니 플레이어 살펴보기 ›</a></p>
+      </div>
+    </article>
+    <article class="tour__step" data-step="tone">
+      <div class="tour__card">
+        <h2>바탕이 바뀌면, <br>유리도 바뀝니다.</h2>
+        <p>버튼과 메뉴에는 정해 둔 색이 없습니다. 파란 재생 목록 위에서는 파랗게, 살구색 위에서는 살굿빛으로. 뒤에 놓인 것이 곧 유리의 색입니다.</p>
+        <p><a class="link" href="components.html#glass-menu">버튼과 메뉴 살펴보기 ›</a></p>
+      </div>
+    </article>
+    <article class="tour__step" data-step="layers">
+      <div class="tour__card">
+        <h2>유리는, <br>한 층에만.</h2>
+        <p>누르고 고르는 것은 유리로 띄우고, 보고 듣는 것은 그 아래에 그대로 둡니다. 유리 위에 유리를 겹치지 않아야 무엇이 조작부인지 헷갈리지 않습니다.</p>
+        <p><a class="link" href="lab.html#layers">유리 한 장을 나눠 보기 ›</a></p>
+      </div>
+    </article>
   </div>
 </section>
 
-<!-- ============ 파동 ============ -->
-<section class="band band--white on-light section ov-feature" id="touch" aria-labelledby="touch-title">
-  <div class="wrap section-head">
-    <p class="eyebrow">파동</p>
-    <h2 class="headline" id="touch-title">누르면,<br>물결이 번집니다.</h2>
-    <p class="copy">리퀴드 글래스는 손끝이 닿은 자리부터 반응합니다. <strong>그림 어디든 눌러 보세요.</strong> 유리의 변위 맵 위에 동심원 물결을 하나 더 겹쳐, 누른 자리에서 배경이 출렁이게 했습니다.<a class="fn-ref" href="#fn-2" aria-label="각주 2">2</a></p>
+<!-- ============ 컴포넌트 ============ -->
+<section class="band band--paper section" id="kit" aria-labelledby="kit-title">
+  <div class="wrap wrap--wide section-head">
+    <h2 class="headline" id="kit-title">화면을 이루는<br>컴포넌트 17개.</h2>
+    <p class="copy">앱에 쓰인 부품을 Figma 파일처럼 정리했습니다. <strong>부품을 눌러 쓰면 속성이 따라 바뀌고, 속성을 바꾸면 부품이 따라 바뀝니다.</strong></p>
   </div>
   <div class="wrap wrap--wide">
-    <div class="ov-stage stage" id="pond-stage">
-      <div class="ov-pond__scene" id="pond-scene">
-        <img class="photo" src="assets/art-water-lilies.jpg" alt="" width="1300" height="1248" loading="lazy" decoding="async" style="--pos: center 62%">
-        <div class="ov-pond" id="pond" role="button" tabindex="0" aria-label="연못. 누르면 물결이 번집니다."></div>
-      </div>
-      <div class="ov-btns">
-        <button class="ov-gbtn glass" type="button" data-toggle="play" aria-pressed="false" aria-label="재생">
-          <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
-          <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
-        </button>
-        <button class="ov-gbtn glass" type="button" data-toggle="like" aria-pressed="false" aria-label="좋아요">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" fill="currentColor"/></svg>
-        </button>
-        <button class="ov-gbtn glass" type="button" aria-label="공유">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 7.5L12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
+    <div class="sheet peek" id="peek">
+      <div class="canvas"><div class="set__frame"></div></div>
+      <aside class="insp" aria-label="속성"></aside>
     </div>
-    <p class="ov-caption">클로드 모네, 「수련」, 1906</p>
+    <p class="ov-more-link"><a class="btn" href="components.html">컴포넌트 모두 보기</a></p>
   </div>
 </section>
 
-<!-- ============ 굴절 ============ -->
-<section class="band band--black on-dark section ov-feature" id="bend" aria-labelledby="bend-title">
-  <div class="wrap section-head">
-    <p class="eyebrow">굴절</p>
-    <h2 class="headline" id="bend-title">가장자리에서,<br>빛이 휩니다.</h2>
-    <p class="copy">평평한 블러와 달리 리퀴드 글래스에는 두께가 있습니다. 가장자리로 갈수록 뒤의 풍경을 더 끌어당기죠. <strong>유리를 빌딩 위로 끌어 놓고, 재질을 바꿔 보세요.</strong></p>
+<!-- ============ 재질 ============ -->
+<section class="band band--white section" id="bend" aria-labelledby="bend-title">
+  <div class="wrap wrap--wide section-head">
+    <h2 class="headline" id="bend-title">가장자리에서, <br>휩니다.</h2>
+    <p class="copy">두께가 있는 유리는 가장자리로 갈수록 뒤의 그림을 더 세게 끌어당깁니다. <strong>유리를 끌어 앨범 커버의 모서리 위에 놓아 보세요.</strong></p>
   </div>
   <div class="wrap wrap--wide">
-    <div class="ov-stage stage" id="bend-stage">
-      <div class="bg"><img src="assets/photo-chicago.jpg" alt="" width="1600" height="1242" loading="lazy" decoding="async" style="--pos: center 64%"></div>
+    <div class="ov-stage ov-stage--wall stage" id="bend-stage">
+      <div class="wall" id="wall" aria-hidden="true"></div>
       <div class="ov-bend-lens glass" id="bend-lens" tabindex="0" role="group" aria-roledescription="움직일 수 있는 유리" aria-label="굴절 유리. 끌거나 화살표 키로 옮길 수 있습니다."></div>
     </div>
     <div class="ov-controls">
@@ -117,143 +139,55 @@
   </div>
 </section>
 
-<!-- ============ 유동성 ============ -->
-<section class="band band--paper on-light section ov-feature" id="merge" aria-labelledby="merge-title">
-  <div class="wrap section-head">
-    <p class="eyebrow">유동성</p>
-    <h2 class="headline" id="merge-title">가까워지면,<br>하나로.</h2>
-    <p class="copy">유리 조각을 서로 가까이 끌어 보세요. <strong>물방울처럼 이어 붙고, 멀어지면 다시 떨어집니다.</strong> SwiftUI에서는 <code>GlassEffectContainer</code>가 같은 일을 합니다.</p>
-  </div>
-  <div class="wrap wrap--wide">
-    <div class="ov-stage stage ov-blobs" id="merge-stage" data-bg="assets/art-starry-night.jpg"></div>
-    <p class="ov-caption">빈센트 반 고흐, 「별이 빛나는 밤」, 1889</p>
-    <p class="ov-more-link"><a class="link" href="guide/#swift-container">코딩 가이드에서 GlassEffectContainer 보기 ›</a></p>
-  </div>
-</section>
-
-<!-- ============ 적응형 색조 ============ -->
-<section class="band band--black on-dark section ov-feature" id="adapt" aria-labelledby="adapt-title">
-  <div class="wrap section-head">
-    <p class="eyebrow">적응형 색조</p>
-    <h2 class="headline" id="adapt-title">어디에 두어도,<br>또렷하게.</h2>
-    <p class="copy">유리는 뒤에 있는 것의 밝기를 읽습니다. 밝은 곳에서는 글자를 어둡게, 어두운 곳에서는 밝게. <strong>카드를 끌어 밝은 곳과 어두운 곳을 오가 보세요.</strong></p>
-  </div>
-  <div class="wrap wrap--wide">
-    <div class="ov-stage stage" id="adapt-stage">
-      <div class="bg" id="adapt-bg"></div>
-      <div class="ov-player glass is-dark" id="adapt-card" tabindex="0" role="group" aria-roledescription="움직일 수 있는 카드" aria-label="음악 재생 카드. 끌거나 화살표 키로 옮길 수 있습니다.">
-        <div class="ov-player__art" aria-hidden="true"></div>
-        <div class="ov-player__meta"><b>Glass Waves</b><span>Liquid Lab</span></div>
-        <div class="ov-player__bar" aria-hidden="true"><i></i></div>
-        <div class="ov-player__ctrl" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12L18 6v12z" fill="currentColor"/></svg>
-          <svg viewBox="0 0 24 24" class="ov-player__play"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
-          <svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z" fill="currentColor"/></svg>
+<section class="band band--white section section--tight" aria-label="유동성과 파동">
+  <div class="wrap wrap--wide ov-pair">
+    <div class="ov-half" id="merge">
+      <h2 class="headline headline--md">가까워지면, 하나로.</h2>
+      <p class="copy">유리 조각을 서로 가까이 끌어 보세요. 물방울처럼 이어 붙고, 멀어지면 다시 떨어집니다.</p>
+      <div class="ov-stage stage ov-blobs" id="merge-stage" data-bg="assets/art-great-wave.jpg"></div>
+      <p class="ov-half__foot"><span>가쓰시카 호쿠사이, 「가나가와 앞바다의 높은 파도 아래」</span><a class="link" href="guide/#swift-container">SwiftUI로 만들기 ›</a></p>
+    </div>
+    <div class="ov-half" id="touch">
+      <h2 class="headline headline--md">누르면, 번집니다.</h2>
+      <p class="copy">그림 어디든 눌러 보세요. 유리에 동심원 물결을 하나 더 겹쳐, 손끝이 닿은 자리부터 뒤의 그림이 출렁입니다.</p>
+      <div class="ov-stage stage" id="pond-stage">
+        <div class="ov-pond__scene" id="pond-scene">
+          <img class="photo" src="assets/art-water-lilies.jpg" alt="" width="1300" height="1248" loading="lazy" decoding="async" style="--pos: center 62%">
+          <div class="ov-pond" id="pond" role="button" tabindex="0" aria-label="연못. 누르면 물결이 번집니다."></div>
         </div>
       </div>
+      <p class="ov-half__foot"><span>클로드 모네, 「수련」</span><a class="link" href="guide/#web-intro">웹으로 만들기 ›</a></p>
     </div>
-    <div class="ov-controls">
-      <div class="chips" role="group" aria-label="배경">
-        <button class="chip" type="button" data-adaptbg="landscape" aria-pressed="true">풍경</button>
-        <button class="chip" type="button" data-adaptbg="wave" aria-pressed="false">명화</button>
-        <button class="chip" type="button" data-adaptbg="divan" aria-pressed="false">포스터</button>
-        <button class="chip" type="button" data-adaptbg="city" aria-pressed="false">도시</button>
-        <button class="chip" type="button" data-adaptbg="lineup" aria-pressed="false">최애의 아이</button>
-      </div>
-      <p class="ov-readout" aria-live="polite">뒤의 밝기 <b id="adapt-lum">--</b><span id="adapt-note">밝은 글자</span></p>
-    </div>
-  </div>
-</section>
-
-<!-- ============ 탄성 ============ -->
-<section class="band band--white on-light section ov-feature" id="stretch" aria-labelledby="stretch-title">
-  <div class="wrap section-head">
-    <p class="eyebrow">탄성</p>
-    <h2 class="headline" id="stretch-title">늘어나고,<br>튕깁니다.</h2>
-    <p class="copy">탭을 누르거나 선택 표시를 옆으로 끌어 보세요. <strong>움직일 때는 늘어나고, 멈출 때는 살짝 튕기며 제자리를 찾습니다.</strong></p>
-  </div>
-  <div class="wrap wrap--wide">
-    <div class="ov-stage stage" id="stretch-stage">
-      <div class="bg"><img src="assets/illust-bkomachi.jpg" alt="" loading="lazy" decoding="async" style="--pos: center 28%"></div>
-      <div class="ov-bar">
-        <div class="ov-tabbar glass" id="tabbar" role="tablist" aria-label="탭">
-          <span class="ov-tabbar__pill" aria-hidden="true"></span>
-          <button class="ov-tab" type="button" role="tab" aria-selected="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>홈</span>
-          </button>
-          <button class="ov-tab" type="button" role="tab" aria-selected="false" tabindex="-1">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="currentColor"/><rect x="13.5" y="3.5" width="7" height="7" rx="2" fill="currentColor"/><rect x="3.5" y="13.5" width="7" height="7" rx="2" fill="currentColor"/><rect x="13.5" y="13.5" width="7" height="7" rx="2" fill="currentColor"/></svg><span>둘러보기</span>
-          </button>
-          <button class="ov-tab" type="button" role="tab" aria-selected="false" tabindex="-1">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>라디오</span>
-          </button>
-          <button class="ov-tab" type="button" role="tab" aria-selected="false" tabindex="-1">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4v16M9.5 4v16M14 4.6l4.8 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>보관함</span>
-          </button>
-        </div>
-        <button class="ov-search glass" type="button" aria-label="검색">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-        </button>
-      </div>
-    </div>
-    <p class="ov-caption">【推しの子】 B小町</p>
   </div>
 </section>
 
 <!-- ============ 더 알아보기 ============ -->
-<section class="band band--paper on-light section" id="more" aria-labelledby="more-title">
-  <div class="wrap section-head section-head--center">
-    <h2 class="headline headline--md" id="more-title">더 깊이<br>알아보기.</h2>
+<section class="band band--paper section" id="more" aria-labelledby="more-title">
+  <div class="wrap wrap--wide">
+    <h2 class="headline headline--md" id="more-title">더 알아보기.</h2>
+    <ul class="ov-links">
+      <li><a href="music.html"><b>앱 열기</b><span>휴대폰에서는 화면 가득, 컴퓨터에서는 휴대폰 크기로 열립니다.</span></a></li>
+      <li><a href="components.html"><b>컴포넌트</b><span>유리 6개와 내용 11개. 치수와 HTML · SwiftUI 코드를 함께 봅니다.</span></a></li>
+      <li><a href="lab.html"><b>원리</b><span>유리 한 장을 네 겹으로 나누고, 굴절률과 변위 맵을 직접 바꿔 봅니다.</span></a></li>
+      <li><a href="guide/#web-intro"><b>코딩 가이드 · 웹</b><span>흐린 판 한 장에서 굴절하는 유리까지, 여섯 단계로 쌓습니다.</span></a></li>
+      <li><a href="guide/#swift-intro"><b>코딩 가이드 · SwiftUI</b><span>glassEffect부터 탭 막대, 툴바, 모핑까지 미리보기와 함께 봅니다.</span></a></li>
+    </ul>
   </div>
-  <ul class="wrap wrap--wide ov-cards">
-    <li>
-      <a class="ov-card" href="lab.html">
-        <span class="ov-card__media"><img src="assets/art-paris-rainy-day.jpg" alt="" loading="lazy" decoding="async" style="--pos: center 40%"></span>
-        <span class="ov-card__body">
-          <span class="ov-card__kicker">원리</span>
-          <span class="ov-card__title">네 개의 레이어부터 빛의 법칙까지.</span>
-          <span class="ov-card__copy">흐림, 프레넬, 테두리, 조명을 하나씩 끄고 켜고, 변위 맵과 굴절률을 직접 바꿔 봅니다.</span>
-          <span class="ov-card__go">실험실로 가기 ›</span>
-        </span>
-      </a>
-    </li>
-    <li>
-      <a class="ov-card" href="guide/#web-intro">
-        <span class="ov-card__media"><img src="assets/photo-chicago.jpg" alt="" loading="lazy" decoding="async" style="--pos: center 64%"></span>
-        <span class="ov-card__body">
-          <span class="ov-card__kicker">코딩 가이드 · HTML·CSS</span>
-          <span class="ov-card__title">흐린 판 한 장에서 굴절하는 유리까지.</span>
-          <span class="ov-card__copy">여섯 단계를 차례로 쌓으며 실행 예제의 코드를 바로 고쳐 봅니다.</span>
-          <span class="ov-card__go">웹 가이드 열기 ›</span>
-        </span>
-      </a>
-    </li>
-    <li>
-      <a class="ov-card" href="guide/#swift-intro">
-        <span class="ov-card__media"><img src="assets/photo-seattle-dusk.jpg" alt="" loading="lazy" decoding="async" style="--pos: center 60%"></span>
-        <span class="ov-card__body">
-          <span class="ov-card__kicker">코딩 가이드 · SwiftUI</span>
-          <span class="ov-card__title">iOS 26의 API로 앱에 바로.</span>
-          <span class="ov-card__copy"><code>glassEffect</code>부터 탭 바, 툴바, 모핑까지 미리보기와 함께 살펴봅니다.</span>
-          <span class="ov-card__go">SwiftUI 가이드 열기 ›</span>
-        </span>
-      </a>
-    </li>
-  </ul>
 </section>
 
 </main>
 
-<!-- ============ 각주 · 푸터 ============ -->
-<footer class="footer on-light">
-  <div class="wrap">
+<!-- 휴대폰이 화면 밖에 있을 때, 듣던 곡을 이어서 다룹니다. 앱에 쓰인 미니 플레이어 그대로입니다 -->
+<div class="dock" id="dock" data-kit data-keep-phone hidden></div>
+
+<footer class="footer">
+  <div class="wrap wrap--wide">
     <ol class="footnotes">
-      <li id="fn-1">굴절은 SVG 필터를 <code>backdrop-filter: url()</code>에 연결하는 방식이라 Chrome, Edge 등 Chromium 계열 브라우저에서 그대로 보입니다. Safari와 Firefox에서는 유리 뒤의 내용을 복제해 유리 안에서 굴절시키는 방식으로 대신 그립니다.</li>
-      <li id="fn-2">누른 자리에 동심원 물결을 그린 두 번째 변위 맵을 놓고, 1초 안팎에 걸쳐 크기를 키우며 세기를 줄입니다. 한 유리에 물결이 여러 개 겹칠 수 있습니다. 손쉬운 사용에서 동작 줄이기를 켜면 물결이 일어나지 않습니다.</li>
-      <li id="fn-3">굴절률은 노란 나트륨 빛(589nm) 기준의 대표값입니다. 물 1.33, 판유리 약 1.52, 다이아몬드 2.42. 화면의 굴절 강도는 1 − 1/n에 비례하도록 맞춘 근사입니다.</li>
-      <li id="fn-4">도시 사진(샌프란시스코, 시카고, 시애틀)은 Carol M. Highsmith Archive, Library of Congress의 퍼블릭 도메인 자료입니다. 모네 「수련」, 카유보트 「파리의 거리, 비 오는 날」, 호쿠사이 「가나가와 앞바다의 높은 파도 아래」, 툴루즈로트레크 「디방 자포네」는 Art Institute of Chicago(CC0), 반 고흐 「별이 빛나는 밤」은 MoMA 소장품을 찍은 Google Arts &amp; Culture 사진(위키미디어 공용, 퍼블릭 도메인)이며, 빅서 해안 사진도 Highsmith Archive에서 가져왔습니다.</li>
-      <li id="fn-5">Apple, iPhone, SwiftUI, Liquid Glass는 Apple Inc.의 상표입니다. 이 페이지는 Apple과 관련이 없는 학습용 데모이며, Apple 제품 소개 페이지의 구성 방식을 참고해 만들었습니다.</li>
-      <li id="fn-6">일러스트의 저작권은 각 저작권자에게 있습니다. 【推しの子】 © 赤坂アカ×横槍メンゴ／集英社・【推しの子】製作委員会.</li>
+      <li>이 페이지는 Apple과 관련이 없는 학습용 작업입니다. Apple, Apple Music, iPhone, SwiftUI, Liquid Glass는 Apple Inc.의 상표이고, 3D 모델 「iPhone 18 Pro」의 저작권은 Apple에 있습니다.</li>
+      <li>굴절은 SVG 필터를 <code>backdrop-filter: url()</code>에 연결해 만듭니다. Chrome, Edge 같은 Chromium 계열에서 그대로 보이고, Safari와 Firefox에서는 유리 뒤의 내용을 복제해 유리 안에서 굴절시킵니다.</li>
+      <li>음악은 40초씩 잘라 담았습니다. Musopen의 쇼팽 녹음, Kimiko Ishizaka의 「Open Goldberg Variations」와 「Open Well-Tempered Clavier」는 CC0, 나머지 Musopen 녹음은 퍼블릭 도메인입니다.</li>
+      <li>앨범 커버와 재생 목록은 이 앱을 위해 새로 디자인했습니다. 바탕이 된 그림은 Art Institute of Chicago의 CC0 소장품이고, 풍경 사진은 Library of Congress의 Carol M. Highsmith Archive에서 가져온 퍼블릭 도메인 자료입니다.</li>
+      <li>굴절률은 노란 나트륨 빛(589nm) 기준의 대표값입니다. 화면의 굴절 강도는 1 − 1/n에 비례하도록 맞춘 근사입니다.</li>
     </ol>
     <nav class="breadcrumbs" aria-label="현재 위치">
       <span>Liquid Glass Lab</span>
@@ -264,26 +198,26 @@
       <div>
         <h3>둘러보기</h3>
         <ul>
-          <li><a href="#touch">파동</a></li>
-          <li><a href="#bend">굴절</a></li>
-          <li><a href="#merge">유동성</a></li>
-          <li><a href="#adapt">적응형 색조</a></li>
-          <li><a href="#stretch">탄성</a></li>
+          <li><a href="music.html">앱</a></li>
+          <li><a href="components.html">컴포넌트</a></li>
+          <li><a href="lab.html">원리</a></li>
+          <li><a href="guide/">코딩 가이드</a></li>
         </ul>
       </div>
       <div>
-        <h3>더 알아보기</h3>
+        <h3>재질</h3>
         <ul>
-          <li><a href="lab.html">원리 · 실험실</a></li>
+          <li><a href="#bend">굴절</a></li>
+          <li><a href="#merge">유동성</a></li>
+          <li><a href="#touch">파동</a></li>
           <li><a href="lab.html#build">직접 만들기</a></li>
-          <li><a href="guide/">코딩 가이드 (HTML·CSS · SwiftUI)</a></li>
         </ul>
       </div>
       <div>
         <h3>참고 자료</h3>
         <ul>
           <li><a href="https://developer.apple.com/design/human-interface-guidelines/materials" target="_blank" rel="noopener">Apple HIG · Materials</a></li>
-          <li><a href="https://www.apple.com/kr/airpods-pro/" target="_blank" rel="noopener">구성 참고 · AirPods Pro 페이지</a></li>
+          <li><a href="https://developer.apple.com/documentation/technologyoverviews/liquid-glass" target="_blank" rel="noopener">Apple Developer · Liquid Glass</a></li>
           <li><a href="https://developer.mozilla.org/en-US/docs/Web/SVG/Element/feDisplacementMap" target="_blank" rel="noopener">MDN · feDisplacementMap</a></li>
         </ul>
       </div>
@@ -293,6 +227,13 @@
 </footer>
 
 <script src="js/glass.js"></script>
+<script src="js/nav.js"></script>
+<script src="kit/icons.js"></script>
+<script src="kit/data.js"></script>
+<script src="kit/kit.js"></script>
+<script src="kit/app.js"></script>
+<script src="kit/phone.js"></script>
+<script src="kit/sheet.js"></script>
 <script src="js/overview.js"></script>
 </body>
 </html>

@@ -1,8 +1,9 @@
-/* Liquid Glass · 개요 — 체험 인터랙션 */
+/* Liquid Glass · 개요 */
 (() => {
   'use strict';
 
   const LG = window.LiquidGlass;
+  const { Kit, Phone3D, Sheet } = window;
   // 거울 방식(Safari·Firefox)에서는 유리 안에 복제본이 생기므로 복제본 속 요소는 건너뜁니다
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s)).filter((n) => !n.closest('.lg-mirror'));
   const $ = (s, r = document) => $$(s, r)[0] || null;
@@ -11,23 +12,291 @@
   const NS = 'http://www.w3.org/2000/svg';
   const attach = (el, opts) => (LG && el ? LG.attach(el, opts) : null);
 
-  /* ---------- 로컬 내비게이션 (좁은 화면 메뉴) ---------- */
-  function initNav() {
-    const nav = $('#localnav');
-    const btn = $('.localnav__chevron', nav);
-    const close = () => {
-      nav.classList.remove('is-open');
-      btn.setAttribute('aria-expanded', 'false');
-      btn.setAttribute('aria-label', '메뉴 열기');
+  /* =====================================================================
+     휴대폰. 스크롤이 지나는 자리마다 자세 · 화면 · 시연이 정해져 있습니다.
+     ===================================================================== */
+  function initTour() {
+    const tour = $('#tour');
+    const stage = $('#stage');
+    const marks = $('#marks');
+    const steps = $$('.tour__step', tour);
+    const phone = Phone3D.mount($('#phone'), { start: 'home' });
+    const { app, host } = phone;
+    const wide = matchMedia('(min-width: 900px), (max-height: 480px)');
+    const scroll = $('#steps');
+    let now = '';
+    let auto = true;     // 시연을 해도 되는지 (멈춤 단추)
+    let seen = true;     // 무대가 보이는지
+    let timer = 0;
+
+    /* 자세. 넓은 화면은 글 오른쪽에, 좁은 화면은 아래 카드 위의 빈 자리에 놓습니다 */
+    function poses() {
+      const { w, h } = phone;
+      if (wide.matches) {
+        const x = Math.min(w * 0.2, 280);
+        const all = phone.fit(w * 0.46, h * 0.86);
+        const near = phone.fit(Math.min(w * 0.36, 500));
+        return {
+          intro: { yaw: -24, pitch: 5, zoom: all, x },
+          tabbar: { yaw: -17, pitch: 4, zoom: near, focus: [187.5, 812], x, y: h / 2 - 96 },
+          player: { yaw: -15, pitch: 4, zoom: all, x },
+          tone: { yaw: 17, pitch: -3, zoom: near, focus: [187.5, 0], x, y: 74 - h / 2 },
+          layers: { yaw: -36, pitch: 15, zoom: all * 0.94, x: x - 40, lift: 1 },
+          front: { zoom: phone.fit(w * 0.46, h * 0.93), x },
+        };
+      }
+      const step = steps.find((s) => s.dataset.step === now);
+      const card = step ? step.firstElementChild.offsetHeight + 24 : 0;
+      const free = h - card;
+      const zoom = phone.fit(w * 0.92, h * 1.3);
+      const foot = free - 22 - h / 2;    // 휴대폰 아래 끝이 카드 바로 위에 오는 자리
+      return {
+        intro: { yaw: -22, pitch: 5, zoom: phone.fit(w * 0.8, h * 0.9) },
+        tabbar: { yaw: -10, pitch: 3, zoom, focus: [187.5, 812], y: foot },
+        player: { yaw: -10, pitch: 3, zoom, focus: [187.5, 812], y: foot },
+        tone: { yaw: 10, pitch: -2, zoom, focus: [187.5, 0], y: 26 - h / 2 },
+        layers: { yaw: -30, pitch: 13, zoom: phone.fit(w * 0.68, free * 0.88), x: -8, y: free / 2 - h / 2 - 8, lift: 1 },
+        front: { zoom: phone.fit(w * 0.96, h - 74), y: 29 },
+      };
+    }
+    function place(jump) {
+      const p = poses();
+      const pose = Object.assign({}, Phone3D.REST, p[now]);
+      if (pose.focus) { [pose.fx, pose.fy] = pose.focus; delete pose.focus; }
+      phone.opts.idle = pose;
+      phone.opts.front = Object.assign({}, Phone3D.REST, p.front);
+      phone.pose(phone.active ? phone.opts.front : pose, jump);
+    }
+
+    /* 시연. 손가락 자국이 실제 단추를 누릅니다. 사용자가 만지면 바로 멈춥니다 */
+    const list = (ref, quiet) => { app.reset('home'); app.go(ref, quiet); };
+    const DEMO = {
+      intro: { times: 1, wait: 900, run: (f) => phone.spin(f) },
+      tabbar: {
+        times: 3,
+        set: () => app.reset('home'),
+        async run(f) {
+          await f.scroll(430, 1300);
+          await f.wait(1300);
+          await f.scroll(-430, 1000);
+          await f.wait(1500);
+        },
+      },
+      player: {
+        times: 2,
+        set: () => app.reset('home'),
+        async run(f) {
+          await f.tap('.mapp__bars .mp__open');
+          // 좁은 화면에서는 카메라가 커지는 화면을 따라 올라갑니다
+          if (!wide.matches) phone.pose({ fy: 0, y: 26 - phone.h / 2 });
+          await f.wait(2300);
+          if (!wide.matches) place();
+          app.closeNow();
+          await f.wait(1700);
+        },
+      },
+      tone: {
+        times: 2,
+        set: () => list('list:quiet', true),
+        async run(f) {
+          for (const ref of ['list:quiet', 'list:cabaret', 'list:strings']) {
+            if (app.stack[app.stack.length - 1].ref !== ref) { list(ref); await f.wait(1200); }
+            await f.tap('.mapp__nav glass-button[icon="more"] button');
+            await f.wait(1500);
+            app.closeMenu();
+            await f.wait(700);
+          }
+        },
+      },
+      layers: {
+        times: 2,
+        set: () => list('list:quiet', true),
+        async run(f) {
+          await f.wait(900);
+          const sc = app.screen.firstElementChild;
+          await f.tween(2600, (t) => { sc.scrollTop = 190 * t; });
+          await f.wait(900);
+          await f.tween(2200, (t) => { sc.scrollTop = 190 * (1 - t); });
+          await f.wait(900);
+        },
+      },
     };
-    btn.addEventListener('click', () => {
-      const open = !nav.classList.contains('is-open');
-      nav.classList.toggle('is-open', open);
-      btn.setAttribute('aria-expanded', String(open));
-      btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+    function demo(wait) {
+      clearTimeout(timer);
+      const d = DEMO[now];
+      if (!d || !auto || !seen || phone.active || app.playing || reduced() || document.hidden) return;
+      timer = setTimeout(() => {
+        if (phone.active || !auto || !seen) return;
+        // 층 나누기에서 탭 막대가 접히면 이름표가 가리킬 곳을 잃으므로 붙들어 둡니다
+        app._hold = now === 'layers';
+        phone.act(d.run, d.times);
+      }, wait || d.wait || 1000);
+    }
+
+    function enter(name, jump) {
+      if (name === now) return;
+      const first = !now;
+      now = name;
+      steps.forEach((s) => s.classList.toggle('is-now', s.dataset.step === name));
+      tour.classList.toggle('is-intro', name === 'intro');
+      phone.setActive(false);
+      phone.stop();
+      app._hold = false;
+      const d = DEMO[name];
+      if (d.set && !first) d.set();
+      place(jump);
+      marks.classList.toggle('is-on', name === 'layers');
+      demo();
+    }
+
+    // 지금 단계: 네 단계가 스크롤 길이를 똑같이 나눠 갖습니다
+    const find = () => {
+      const r = scroll.getBoundingClientRect();
+      const at = (wide.matches ? 0.62 : 0.86) * innerHeight - r.top;
+      const i = Math.floor(at / (r.height / steps.length));
+      enter(i < 0 ? 'intro' : steps[Math.min(i, steps.length - 1)].dataset.step);
+    };
+    let queued = false;
+    const later = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; find(); });
+    };
+    addEventListener('scroll', later, { passive: true });
+    wide.addEventListener('change', () => { find(); place(true); });
+    host.addEventListener('phone-resize', () => place(true));
+    host.addEventListener('phone-ready', () => { place(true); demo(); });
+    tour.classList.add('is-live');
+    find();
+    place(true);
+
+    document.addEventListener('visibilitychange', () => { if (document.hidden) phone.stop(); else demo(700); });
+
+    // 층 이름표를 휴대폰의 그 자리에 붙입니다
+    const tagGlass = $('[data-at="glass"]', marks);
+    const tagPage = $('[data-at="page"]', marks);
+    phone.onframe = () => {
+      if (now !== 'layers') return;
+      marks.style.visibility = phone.isFront ? '' : 'hidden';
+      const a = phone.spot(345, 784, 1);
+      const b = phone.spot(375, 520, 0);
+      tagGlass.style.transform = `translate(${a[0].toFixed(1)}px, ${a[1].toFixed(1)}px)`;
+      tagPage.style.transform = `translate(${b[0].toFixed(1)}px, ${b[1].toFixed(1)}px)`;
+    };
+
+    // 포인터를 따라 아주 조금 기웁니다
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      stage.addEventListener('pointermove', (e) => {
+        if (phone.active || phone._grab || phone._run || reduced() || phone.isFlat || !phone.isFront) return;
+        const r = stage.getBoundingClientRect();
+        const i = phone.opts.idle;
+        phone.pose({ yaw: i.yaw + ((e.clientX - r.left) / r.width - 0.6) * 9, pitch: i.pitch + ((e.clientY - r.top) / r.height - 0.5) * 5 });
+      });
+    }
+
+    /* 단추 */
+    const bDemo = $('#demo');
+    const bQuit = $('#quit');
+    const bTurn = $('#turn');
+    const paint = () => {
+      bDemo.setAttribute('aria-pressed', String(!auto));
+      bDemo.lastElementChild.textContent = auto ? '시연 멈추기' : '시연 다시 보기';
+      bDemo.hidden = phone.active || reduced();
+      bTurn.hidden = phone.active || phone.isFlat;
+      bQuit.hidden = !phone.active;
+    };
+    bDemo.addEventListener('click', () => {
+      auto = !auto;
+      if (auto) { place(); demo(200); } else { clearTimeout(timer); phone.stop(); }
+      paint();
     });
-    $$('.localnav__links a', nav).forEach((a) => a.addEventListener('click', close));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    bTurn.addEventListener('click', () => { phone.stop(); phone.flip(); });
+    bQuit.addEventListener('click', () => phone.setActive(false));
+    host.addEventListener('phone-active', ({ detail }) => {
+      tour.classList.toggle('is-using', detail.on);
+      marks.classList.toggle('is-on', !detail.on && now === 'layers');
+      clearTimeout(timer);
+      app._hold = false;
+      if (!detail.on && app.now) app.closeNow();
+      paint();
+      // 무대가 다 보이지 않는 자리에서 켰으면 화면에 맞춰 줍니다
+      const top = stage.getBoundingClientRect().top - 52;
+      if (detail.on && Math.abs(top) > 4) scrollBy({ top, behavior: reduced() ? 'auto' : 'smooth' });
+    });
+    host.addEventListener('phone-ready', paint);
+    paint();
+
+    // AR: 이 기능이 있는 iPhone · iPad에서만 보입니다
+    const ar = $('#ar');
+    if (ar && document.createElement('a').relList.supports('ar')) ar.hidden = false;
+
+    /* ---------- 화면 아래의 미니 플레이어 ---------- */
+    const dock = $('#dock');
+    const mini = document.createElement('glass-mini-player');
+    let heard = false;
+    const show = () => {
+      const on = heard && !seen;
+      if (on && !mini.isConnected) dock.appendChild(mini);
+      dock.hidden = !on;
+    };
+    host.addEventListener('app-play', ({ detail }) => {
+      const t = Kit.data.TRACKS[detail.track];
+      mini.setAttribute('song', t.short);
+      mini.setAttribute('artist', t.artist);
+      mini.setAttribute('art', t.album);
+      mini.toggleAttribute('playing', detail.playing);
+      if (detail.playing) heard = true;
+      show();
+    });
+    new IntersectionObserver((l) => {
+      seen = l[l.length - 1].isIntersecting;
+      show();
+      if (seen) demo(700);
+      else { clearTimeout(timer); phone.stop(); }
+    }, { threshold: 0.15 }).observe(stage);
+    mini.addEventListener('player-toggle', () => app.toggle());
+    mini.addEventListener('player-next', () => app.step(1));
+    mini.addEventListener('player-open', () => {
+      scrollTo({ top: tour.offsetTop + stage.offsetTop, behavior: reduced() ? 'auto' : 'smooth' });
+      setTimeout(() => { phone.setActive(true); app.openNow(); }, reduced() ? 0 : 900);
+    });
+    return phone;
+  }
+
+  /* =====================================================================
+     컴포넌트 미리보기: 시트(components.html)와 같은 부품과 속성 패널
+     ===================================================================== */
+  function initPeek() {
+    const root = $('#peek');
+    const frame = $('.set__frame', root);
+    const panel = $('.insp', root);
+    const set = (tag) => Sheet.SETS.find((s) => s.tag === tag);
+    const go = (ref, s) => { location.href = 'components.html#' + s.tag; };
+    const vars = [
+      ['glass-tab-bar', { selected: 'home', state: 'regular' }],
+      ['glass-mini-player', { song: 'Aria', artist: 'Kimiko Ishizaka', art: 'goldberg', placement: 'expanded', playing: true, bg: 'blue' }],
+      ['glass-button-group', { icons: 'person-add:Add People, share:Share', bg: 'sand' }],
+      ['glass-button', { icon: 'more', label: 'More', bg: 'olive' }],
+    ].map(([tag, props]) => {
+      const v = new Sheet.Variant(set(tag), props);
+      frame.appendChild(v.el);
+      return v;
+    });
+    const narrow = matchMedia('(max-width: 1099px)');
+    let cur = null;
+    const select = (v) => {
+      if (cur === v) return;
+      if (cur) cur.select(false);
+      cur = v;
+      v.select(true);
+      Sheet.inspect(panel, v, { fold: narrow.matches, run: go, brief: true });
+    };
+    vars.forEach((v) => {
+      v.el.addEventListener('pointerdown', () => select(v), true);
+      v.el.addEventListener('focusin', () => select(v));
+    });
+    narrow.addEventListener('change', () => { const v = cur; cur = null; select(v); });
+    select(vars[0]);
   }
 
   /* ---------- 끌어서 옮기기 ----------
@@ -94,78 +363,15 @@
     return { place, moveTo };
   }
 
-  /* ---------- 1 히어로: 렌즈 ---------- */
-  function initHero() {
-    const stage = $('#hero-stage');
-    const lens = $('#hero-lens');
-    const hint = $('#hero-hint');
-    attach(lens, { refraction: 92, bezel: 40, blur: 0.4, dispersion: 0.2, saturation: 1.35, ripple: true, mirror: stage });
-    movable(lens, stage, { at: [0.5, 0.46] });
-    const done = () => hint.classList.add('is-done');
-    lens.addEventListener('pointerdown', done, { once: true });
-    lens.addEventListener('keydown', done, { once: true });
-  }
-
-  /* ---------- 2 파동: 연못과 유리 버튼 ---------- */
-  function initPond() {
-    const stage = $('#pond-stage');
-    const scene = $('#pond-scene');
-    const pond = $('#pond');
-    const water = attach(pond, { refraction: 0, bezel: 1, blur: 0, dispersion: 0, saturation: 1, ripple: { slots: 4, bounce: false, strength: 1.6 }, mirror: scene });
-    const drop = (fx, fy) => {
-      if (water) water.ripple(fx * pond.offsetWidth, fy * pond.offsetHeight);
-    };
-    pond.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      e.preventDefault();
-      drop(0.2 + Math.random() * 0.6, 0.2 + Math.random() * 0.5);
-    });
-
-    $$('.ov-gbtn', stage).forEach((b) => {
-      attach(b, { refraction: 46, bezel: 18, blur: 2, dispersion: 0.2, saturation: 1.5, ripple: true, mirror: stage });
-      if (!b.dataset.toggle) return;
-      b.addEventListener('click', () => {
-        const on = b.getAttribute('aria-pressed') !== 'true';
-        b.setAttribute('aria-pressed', String(on));
-        if (b.dataset.toggle === 'play') b.setAttribute('aria-label', on ? '일시 정지' : '재생');
-      });
-    });
-
-    // 처음 화면에 들어오면 물방울 두 개를 떨어뜨려 무엇이 일어나는지 보여 줍니다
-    if (typeof IntersectionObserver === 'function') {
-      const io = new IntersectionObserver(([en]) => {
-        if (!en.isIntersecting) return;
-        io.disconnect();
-        if (reduced()) return;
-        setTimeout(() => drop(0.36, 0.42), 450);
-        setTimeout(() => drop(0.66, 0.6), 1000);
-      }, { threshold: 0.6 });
-      io.observe(stage);
-    }
-  }
-
-  /* ---------- 3 굴절: 재질 ----------
-     꺾이는 정도는 1 − 1/n, 색 갈라짐은 (n − 1)/V(아베수), 테두리 반사는 R₀ = ((n − 1)/(n + 1))².
-     판유리(n 1.52)일 때 기준값이 나오도록 비율로 맞춥니다. */
-  const ABBE = [[1.333, 55.6], [1.52, 59], [2.417, 44]];
-  function abbe(n) {
-    if (n <= ABBE[0][0]) return ABBE[0][1];
-    for (let i = 1; i < ABBE.length; i++) {
-      const [n0, v0] = ABBE[i - 1];
-      const [n1, v1] = ABBE[i];
-      if (n <= n1) return v0 + ((v1 - v0) * (n - n0)) / (n1 - n0);
-    }
-    return ABBE[ABBE.length - 1][1];
-  }
+  /* ---------- 굴절: 재질 ----------
+     꺾이는 정도는 1 − 1/n, 테두리 반사는 R₀ = ((n − 1)/(n + 1))²에 비례합니다.
+     빛이 색으로 갈라지는 것은 다이아몬드에서만 눈에 띄므로 거기에만 넣습니다. */
   function material(n) {
-    const g = { dev: 1 - 1 / 1.52, disp: 0.52 / 59, r0: (0.52 / 2.52) ** 2 };
-    const dev = 1 - 1 / n;
-    const disp = (n - 1) / abbe(n);
     const r0 = ((n - 1) / (n + 1)) ** 2;
     return {
-      refraction: Math.round((100 * dev) / g.dev),
-      dispersion: +Math.min(0.8, (0.22 * disp) / g.disp).toFixed(3),
-      hi: +(0.6 * Math.sqrt(r0 / g.r0)).toFixed(2),
+      refraction: Math.round((104 * (1 - 1 / n)) / (1 - 1 / 1.52)),
+      dispersion: n > 2 ? 0.34 : 0,
+      hi: +(0.6 * Math.sqrt(r0) / (0.52 / 2.52)).toFixed(2),
     };
   }
   const MATERIAL_NOTE = {
@@ -176,6 +382,9 @@
   };
   function initBend() {
     const stage = $('#bend-stage');
+    // 앨범 커버로 벽을 채웁니다. 곧은 모서리가 많아 어디서든 휘는 것이 보입니다
+    const cover = (id) => `<img src="${Kit.cover(id)}" alt="" width="600" height="600" loading="lazy" decoding="async" draggable="false">`;
+    $('#wall').innerHTML = ['quiet', 'american', 'goldberg', 'hebrides', 'figaro', 'preludes', 'wtc', 'valses', 'nocturnes', 'peergynt', 'cabaret', 'impromptu', 'strings', 'mavlast', 'ballet', 'goldberg', 'quiet', 'hebrides', 'figaro', 'preludes', 'american', 'wtc', 'nocturnes', 'peergynt'].map(cover).join('');
     const lens = $('#bend-lens');
     const chips = $$('#bend [data-n]');
     const out = $('#bend-n');
@@ -183,45 +392,40 @@
     const set = (key) => {
       const m = material(+key);
       lens.style.setProperty('--g-hi', String(m.hi));
-      // 공기는 아무것도 없는 것과 같아야 하므로 흐림도 뺍니다
+      // 공기는 아무것도 없는 것과 같아야 하므로 흐림과 그림자도 뺍니다
       lens.style.setProperty('--g-blur', key === '1.000' ? '0px' : '2px');
-      lens.style.setProperty('--g-sat', key === '1.000' ? '100%' : '180%');
+      lens.style.setProperty('--g-sat', key === '1.000' ? '100%' : '140%');
+      lens.style.setProperty('--g-shadow', key === '1.000' ? '0 0 #0000' : '');
       attach(lens, { refraction: m.refraction, dispersion: m.dispersion });
       out.textContent = (+key).toFixed(2);
       note.textContent = MATERIAL_NOTE[key];
       chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.n === key)));
     };
-    attach(lens, Object.assign({ bezel: 40, blur: 0.5, saturation: 1.3, ripple: true, mirror: stage }, material(1.52)));
-    movable(lens, stage, { at: [0.5, 0.6] });
+    attach(lens, Object.assign({ bezel: 42, blur: 0.4, saturation: 1.1, ripple: true, mirror: stage }, material(1.52)));
+    movable(lens, stage, { at: [0.5, 0.5] });
     chips.forEach((c) => c.addEventListener('click', () => set(c.dataset.n)));
     set('1.520');
   }
 
-  /* ---------- 4 유동성: 이어 붙는 유리 조각 ----------
+  /* ---------- 유동성: 이어 붙는 유리 조각 ----------
      조각들을 흐리게 번진 뒤 알파를 다시 날카롭게 자르면(끈적이 필터) 가까운 조각끼리 한 덩어리가 됩니다.
      그 모양을 마스크로 써서, 안쪽에는 살짝 흐리고 확대한 배경과 테두리 빛을 그립니다. */
-  const BLOB_ICONS = {
-    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="#fff"/>',
-    star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="#fff"/>',
-    sparkle: '<path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z" fill="#fff"/>',
-  };
   function initMerge() {
     const stage = $('#merge-stage');
     if (!stage) return;
     const bg = stage.dataset.bg;
     const blobs = [
-      { name: '달', icon: 'moon', fx: 0.34, fy: 0.52, k: 0.15 },
-      { name: '별', icon: 'star', fx: 0.6, fy: 0.42, k: 0.115 },
-      { name: '반짝임', icon: 'sparkle', fx: 0.72, fy: 0.66, k: 0.085 },
+      { name: '재생', icon: 'play', fx: 0.3, fy: 0.62, k: 0.15 },
+      { name: '다음 곡', icon: 'next', fx: 0.56, fy: 0.5, k: 0.115 },
+      { name: '즐겨찾기', icon: 'star-fill', fx: 0.73, fy: 0.7, k: 0.095 },
     ];
     const matrix = '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11';
     stage.innerHTML =
       '<svg aria-hidden="true">' +
       '<defs>' +
       `<filter id="mg-goo" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur class="mg-blur" in="SourceGraphic" stdDeviation="16"/><feColorMatrix type="matrix" values="${matrix}"/></filter>` +
-      `<filter id="mg-rim" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur class="mg-blur" in="SourceGraphic" stdDeviation="16" result="b"/><feColorMatrix in="b" type="matrix" values="${matrix}" result="g"/><feMorphology in="g" operator="erode" radius="1.6" result="e"/><feComposite in="g" in2="e" operator="out"/></filter>` +
-      '<filter id="mg-frost" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="2.5"/><feColorMatrix type="saturate" values="1.35"/></filter>' +
-      '<linearGradient id="mg-fres" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+      `<filter id="mg-rim" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur class="mg-blur" in="SourceGraphic" stdDeviation="16" result="b"/><feColorMatrix in="b" type="matrix" values="${matrix}" result="g"/><feMorphology in="g" operator="erode" radius="1.1" result="e"/><feComposite in="g" in2="e" operator="out"/></filter>` +
+      '<filter id="mg-frost" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="2.5"/><feColorMatrix type="saturate" values="1.15"/></filter>' +
       `<g id="mg-shapes" fill="#fff">${blobs.map(() => '<circle/>').join('')}</g>` +
       '<mask id="mg-m" maskUnits="userSpaceOnUse"><g filter="url(#mg-goo)"><use href="#mg-shapes"/></g></mask>' +
       '<mask id="mg-r" maskUnits="userSpaceOnUse"><g filter="url(#mg-rim)"><use href="#mg-shapes"/></g></mask>' +
@@ -229,18 +433,16 @@
       `<image class="mg-bg" href="${bg}" preserveAspectRatio="xMidYMid slice"/>` +
       '<g mask="url(#mg-m)">' +
       `<image class="mg-frost" href="${bg}" preserveAspectRatio="xMidYMid slice" filter="url(#mg-frost)"/>` +
-      '<rect class="mg-tint" fill="#fff" fill-opacity=".14"/>' +
-      `<g class="mg-fres">${blobs.map(() => '<circle fill="url(#mg-fres)"/>').join('')}</g>` +
+      '<rect class="mg-tint" fill="#fff" fill-opacity=".1"/>' +
       '<g class="mg-waves" fill="none" stroke="#fff"></g>' +
       '</g>' +
-      '<rect class="mg-rimfill" fill="#fff" fill-opacity=".85" mask="url(#mg-r)"/>' +
-      `<g class="mg-icons">${blobs.map((b) => `<g opacity=".95">${BLOB_ICONS[b.icon]}</g>`).join('')}</g>` +
+      '<rect class="mg-rimfill" fill="#fff" fill-opacity=".6" mask="url(#mg-r)"/>' +
+      `<g class="mg-icons">${blobs.map((b) => `<g color="#fff">${Kit.ICONS[b.icon]}</g>`).join('')}</g>` +
       '</svg>' +
       blobs.map((b) => `<button class="ov-blob-handle" type="button" aria-label="${b.name} 유리 조각. 끌거나 화살표 키로 옮길 수 있습니다."></button>`).join('');
 
     const svg = stage.querySelector('svg');
     const shapes = Array.from(svg.querySelectorAll('#mg-shapes circle'));
-    const fres = Array.from(svg.querySelectorAll('.mg-fres circle'));
     const icons = Array.from(svg.querySelectorAll('.mg-icons > g'));
     const waves = svg.querySelector('.mg-waves');
     const handles = Array.from(stage.querySelectorAll('.ov-blob-handle'));
@@ -254,13 +456,12 @@
         const r = radius(b);
         const x = b.fx * W;
         const y = b.fy * H;
-        [shapes[i], fres[i]].forEach((c) => {
-          c.setAttribute('cx', x.toFixed(1));
-          c.setAttribute('cy', y.toFixed(1));
-          c.setAttribute('r', r.toFixed(1));
-        });
-        const ic = r * 0.62;
-        icons[i].setAttribute('transform', `translate(${(x - ic / 2).toFixed(1)} ${(y - ic / 2).toFixed(1)}) scale(${(ic / 24).toFixed(3)})`);
+        const c = shapes[i];
+        c.setAttribute('cx', x.toFixed(1));
+        c.setAttribute('cy', y.toFixed(1));
+        c.setAttribute('r', r.toFixed(1));
+        const ic = r * 0.86;
+        icons[i].setAttribute('transform', `translate(${(x - ic / 2).toFixed(1)} ${(y - ic / 2).toFixed(1)}) scale(${(ic / 30).toFixed(3)})`);
         const h = handles[i];
         const hr = b.k * Math.min(W, H);
         h.style.width = h.style.height = (hr * 2).toFixed(1) + 'px';
@@ -381,209 +582,33 @@
     layout();
   }
 
-  /* ---------- 5 적응형 색조: 카드 뒤의 밝기를 읽습니다 ---------- */
-  const ADAPT_BG = {
-    landscape: { src: 'assets/photo-bigsur.jpg', pos: [0.5, 0.45], light: false },
-    wave: { src: 'assets/art-great-wave.jpg', pos: [0.5, 0.42], light: true },
-    divan: { src: 'assets/poster-divan.jpg', pos: [0.5, 0.3], light: true },
-    city: { src: 'assets/photo-sf-dusk.jpg', pos: [0.5, 0.6], light: false },
-    lineup: { src: 'assets/illust-lineup.jpg', pos: [0.5, 0.3], light: true },
-  };
-  function initAdapt() {
-    const stage = $('#adapt-stage');
-    const layer = $('#adapt-bg');
-    const card = $('#adapt-card');
-    const lumOut = $('#adapt-lum');
-    const note = $('#adapt-note');
-    const chips = $$('#adapt [data-adaptbg]');
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    let current = null;
-    let readable = false;
-    let light = false;
-    let raf = 0;
-    let pos = { x: 0, y: 0 };
-
-    attach(card, { refraction: 64, bezel: 26, blur: 2, dispersion: 0.25, saturation: 1.6, ripple: { bounce: false }, mirror: stage });
-
-    function paintCanvas(img, cfg) {
-      const W = stage.clientWidth;
-      const H = stage.clientHeight;
-      if (!W || !H || !img.naturalWidth) return;
-      const k = 160 / W;
-      canvas.width = 160;
-      canvas.height = Math.max(1, Math.round(H * k));
-      const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
-      const dw = img.naturalWidth * s;
-      const dh = img.naturalHeight * s;
-      const ox = (W - dw) * cfg.pos[0];
-      const oy = (H - dh) * cfg.pos[1];
-      ctx.drawImage(img, ox * k, oy * k, dw * k, dh * k);
-      try {
-        ctx.getImageData(0, 0, 1, 1);
-        readable = true;
-      } catch (e) {
-        readable = false; // 파일로 직접 연 페이지에서는 그림을 읽을 수 없어 배경별 기본값을 씁니다
-      }
-    }
-    function sample() {
-      raf = 0;
-      if (!current) return;
-      let lum;
-      if (readable) {
-        const k = canvas.width / (stage.clientWidth || 1);
-        const x = clamp(Math.floor(pos.x * k), 0, canvas.width - 1);
-        const y = clamp(Math.floor(pos.y * k), 0, canvas.height - 1);
-        const w = clamp(Math.ceil(card.offsetWidth * k), 1, canvas.width - x);
-        const h = clamp(Math.ceil(card.offsetHeight * k), 1, canvas.height - y);
-        const d = ctx.getImageData(x, y, w, h).data;
-        let sum = 0;
-        for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
-        lum = sum / (d.length / 4) / 255;
-      } else {
-        lum = current.light ? 0.72 : 0.28;
-      }
-      // 경계에서 깜빡이지 않도록 바꾸는 기준을 위아래로 조금 벌려 둡니다
-      if (light && lum < 0.44) light = false;
-      else if (!light && lum > 0.52) light = true;
-      card.classList.toggle('is-light', light);
-      card.classList.toggle('is-dark', !light);
-      lumOut.textContent = readable ? Math.round(lum * 100) + '%' : '—';
-      note.textContent = light ? '밝은 배경 → 어두운 글자' : '어두운 배경 → 밝은 글자';
-    }
-    const schedule = () => { if (!raf) raf = requestAnimationFrame(sample); };
-
-    function setBg(key) {
-      const cfg = ADAPT_BG[key];
-      current = cfg;
-      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.adaptbg === key)));
-      layer.innerHTML = `<img src="${cfg.src}" alt="" decoding="async" style="--pos: ${cfg.pos[0] * 100}% ${cfg.pos[1] * 100}%">`;
-      const img = layer.querySelector('img');
-      const ready = () => { paintCanvas(img, cfg); schedule(); };
-      if (img.complete && img.naturalWidth) ready();
-      else img.addEventListener('load', ready, { once: true });
-      schedule();
-    }
-
-    movable(card, stage, { at: [0.5, 0.3], onMove: (x, y) => { pos = { x, y }; schedule(); } });
-    chips.forEach((c) => c.addEventListener('click', () => setBg(c.dataset.adaptbg)));
-    if (typeof ResizeObserver === 'function') {
-      new ResizeObserver(() => {
-        const img = layer.querySelector('img');
-        if (img && current) paintCanvas(img, current);
-        schedule();
-      }).observe(stage);
-    }
-    setBg('landscape');
+  /* ---------- 파동: 연못 ---------- */
+  function initPond() {
+    const stage = $('#pond-stage');
+    const pond = $('#pond');
+    const water = attach(pond, { refraction: 0, bezel: 1, blur: 0, dispersion: 0, saturation: 1, ripple: { slots: 4, bounce: false, strength: 1.6 }, mirror: $('#pond-scene') });
+    const drop = (fx, fy) => {
+      if (water) water.ripple(fx * pond.offsetWidth, fy * pond.offsetHeight);
+    };
+    pond.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      drop(0.2 + Math.random() * 0.6, 0.2 + Math.random() * 0.5);
+    });
+    // 처음 화면에 들어오면 물방울 두 개를 떨어뜨려 무엇이 일어나는지 보여 줍니다
+    const io = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      io.disconnect();
+      if (reduced()) return;
+      setTimeout(() => drop(0.36, 0.42), 450);
+      setTimeout(() => drop(0.66, 0.6), 1000);
+    }, { threshold: 0.6 });
+    io.observe(stage);
   }
 
-  /* ---------- 6 탄성: 탭 바 ---------- */
-  function initStretch() {
-    const stage = $('#stretch-stage');
-    const bar = $('#tabbar');
-    const search = $('.ov-search', stage);
-    const pill = $('.ov-tabbar__pill', bar);
-    const tabs = $$('.ov-tab', bar);
-    const PAD = 5;
-    let index = 0;
-    let drag = null;
-
-    attach(bar, { refraction: 48, bezel: 20, blur: 3, dispersion: 0.2, saturation: 1.5, ripple: { bounce: false, strength: 0.8 }, mirror: stage });
-    attach(search, { refraction: 48, bezel: 20, blur: 3, dispersion: 0.2, saturation: 1.5, ripple: true, mirror: stage });
-
-    const tabW = () => (bar.clientWidth - PAD * 2) / tabs.length;
-    const setPill = (x, sx = 1, sy = 1) => {
-      pill.style.setProperty('--pill-w', tabW().toFixed(1) + 'px');
-      pill.style.setProperty('--pill-x', x.toFixed(1) + 'px');
-      pill.style.setProperty('--pill-sx', sx.toFixed(3));
-      pill.style.setProperty('--pill-sy', sy.toFixed(3));
-    };
-    function select(i, { focus = false, instant = false, settle = false } = {}) {
-      const prev = index;
-      index = clamp(i, 0, tabs.length - 1);
-      tabs.forEach((t, k) => {
-        t.setAttribute('aria-selected', String(k === index));
-        t.tabIndex = k === index ? 0 : -1;
-      });
-      if (focus) tabs[index].focus();
-      if (settle) {
-        // 끌던 표시를 놓으면 늘어난 모양 그대로 가장 가까운 탭으로 튕겨 들어갑니다
-        setPill(index * tabW());
-        return;
-      }
-      if (instant || reduced()) {
-        pill.style.transition = 'none';
-        setPill(index * tabW());
-        void pill.offsetWidth;
-        pill.style.transition = '';
-        return;
-      }
-      // 멀리 갈수록 더 길게 늘어났다가, 도착하면 스프링으로 제 모양을 찾습니다
-      const hop = Math.abs(index - prev);
-      setPill(index * tabW(), 1 + Math.min(0.42, 0.16 * hop), 1 - Math.min(0.16, 0.06 * hop));
-      clearTimeout(select.t);
-      select.t = setTimeout(() => setPill(index * tabW()), 150);
-    }
-
-    let justDragged = false;
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => { if (!justDragged) select(i); });
-      t.addEventListener('keydown', (e) => {
-        const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-        if (d) { e.preventDefault(); select(index + d, { focus: true }); }
-        if (e.key === 'Home') { e.preventDefault(); select(0, { focus: true }); }
-        if (e.key === 'End') { e.preventDefault(); select(tabs.length - 1, { focus: true }); }
-      });
-    });
-
-    // 선택 표시를 끌면 손가락을 따라오며 속도만큼 늘어납니다
-    bar.addEventListener('pointerdown', (e) => {
-      if (e.button > 0) return;
-      drag = { id: e.pointerId, sx: e.clientX, x0: index * tabW(), lastX: e.clientX, lastT: performance.now(), on: false };
-    });
-    bar.addEventListener('pointermove', (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.sx;
-      if (!drag.on) {
-        if (Math.abs(dx) < 6) return;
-        drag.on = true;
-        bar.setPointerCapture(e.pointerId);
-        bar.classList.add('is-dragging');
-      }
-      const now = performance.now();
-      const v = (e.clientX - drag.lastX) / Math.max(1, now - drag.lastT);
-      drag.lastX = e.clientX;
-      drag.lastT = now;
-      const x = clamp(drag.x0 + dx, 0, tabW() * (tabs.length - 1));
-      const sx = 1 + clamp(Math.abs(v) * 0.28, 0, 0.45);
-      setPill(x, sx * 1.06, (1 - (sx - 1) * 0.35) * 1.14);
-    });
-    const end = (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const wasDrag = drag.on;
-      const dx = e.clientX - drag.sx;
-      const x0 = drag.x0;
-      drag = null;
-      if (!wasDrag) return;
-      const i = Math.round(clamp(x0 + dx, 0, tabW() * (tabs.length - 1)) / tabW());
-      bar.classList.remove('is-dragging');
-      // 끌기를 마친 손가락이 떨어질 때 생기는 click은 무시합니다
-      justDragged = true;
-      setTimeout(() => { justDragged = false; }, 0);
-      select(i, { settle: true });
-    };
-    bar.addEventListener('pointerup', end);
-    bar.addEventListener('pointercancel', end);
-
-    if (typeof ResizeObserver === 'function') new ResizeObserver(() => select(index, { instant: true })).observe(bar);
-    select(0, { instant: true });
-  }
-
-  initNav();
-  initHero();
-  initPond();
+  initTour();
+  initPeek();
   initBend();
   initMerge();
-  initAdapt();
-  initStretch();
+  initPond();
 })();

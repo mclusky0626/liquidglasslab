@@ -26,7 +26,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p _site
-          cp -r index.html lab.html css js assets guide .nojekyll _site/
+          cp -r index.html music.html components.html lab.html css js kit vendor assets guide .nojekyll _site/
 
       - uses: actions/configure-pages@v5
 
