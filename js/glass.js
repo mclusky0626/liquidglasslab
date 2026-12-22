@@ -10,6 +10,9 @@
  * Safari(아이패드·아이폰의 모든 브라우저 포함)와 Firefox에서는 '거울' 방식을 씁니다.
  * 유리 뒤에 있는 요소(mirror 옵션)를 복제해 유리 안에 같은 위치로 깔고,
  * 그 복제본에 일반 filter: url(#필터)를 겁니다. 거울 대상이 없는 유리는 blur() 대체 스타일로 보입니다.
+ *
+ * ripple 옵션을 켜면 누른 자리에서 물결이 번집니다. 동심원 물결을 그린 두 번째 변위 맵을
+ * 누른 점에 놓고, 크기를 키우면서 세기를 줄여 배경을 출렁이게 합니다.
  */
 (function (global) {
   'use strict';
@@ -37,6 +40,11 @@
   const mirrorSupported = !supported && (() => {
     try { return CSS.supports('filter', 'url(#lg)'); } catch (e) { return false; }
   })();
+
+  const reducedMotion = () =>
+    (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+    document.documentElement.classList.contains('reduce-motion') ||
+    (document.body && document.body.classList.contains('reduce-motion'));
 
   function ensureDefs() {
     if (defs) return defs;
@@ -130,12 +138,69 @@
     ['b', 1, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0'],
   ];
 
+  /* ---------- 파동 맵 ----------
+     가운데에서 바깥으로 퍼지는 물결의 높이 H(ρ)를 정하고, 그 기울기만큼 픽셀을 바깥·안쪽으로 밉니다.
+     ρ=1(바깥 가장자리)이 물결의 앞머리이고, 안쪽 고리일수록 먼저 생긴 물결이라 약합니다. */
+  const RIPPLE_SIDE = 256;
+  let rippleURL = '';
+  const smooth = (a, b, x) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  function rippleMap() {
+    if (rippleURL) return rippleURL;
+    const height = (p) => (p <= 0 || p >= 1 ? 0 : Math.sin(2 * Math.PI * 2.6 * (1 - p)) * Math.pow(p, 2.2) * (1 - smooth(0.78, 1, p)));
+    const N = 512;
+    const slope = new Float32Array(N + 1);
+    let max = 0;
+    for (let i = 0; i <= N; i++) {
+      const p = i / N;
+      slope[i] = (height(p + 1 / N) - height(p - 1 / N)) * N / 2;
+      max = Math.max(max, Math.abs(slope[i]));
+    }
+    const n = RIPPLE_SIDE;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = n;
+    const ctx = canvas.getContext('2d');
+    const img = ctx.createImageData(n, n);
+    const d = img.data;
+    for (let j = 0; j < n; j++) {
+      const y = ((j + 0.5) / n) * 2 - 1;
+      for (let i = 0; i < n; i++) {
+        const x = ((i + 0.5) / n) * 2 - 1;
+        const p = Math.hypot(x, y);
+        const s = p > 0 && p < 1 ? slope[Math.round(p * N)] / max : 0;
+        const o = (j * n + i) * 4;
+        d[o] = 128 + (p ? (x / p) * s : 0) * 127;
+        d[o + 1] = 128 + (p ? (y / p) * s : 0) * 127;
+        d[o + 2] = 128;
+        d[o + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    rippleURL = canvas.toDataURL('image/png');
+    return rippleURL;
+  }
+  const rippleSlots = (o) => (o.ripple ? Math.max(1, Math.min(4, (o.ripple && o.ripple.slots) || 3)) : 0);
+
   /** 필터 안에 들어갈 프리미티브 목록. pretty=true면 사람이 읽기 좋게 줄을 나눕니다. */
   function primitives(o, w, h, href, pretty) {
     const S = +o.refraction.toFixed(1);
     const nl = pretty ? '\n  ' : '';
     const out = [];
-    out.push(`<feGaussianBlur in="SourceGraphic" stdDeviation="${o.blur}" edgeMode="duplicate" result="blur"/>`);
+    // 파동: 회색(128)을 깔고 그 위에 물결 맵을 얹어, 물결 밖은 움직이지 않게 합니다
+    let src = 'SourceGraphic';
+    const slots = rippleSlots(o);
+    if (slots) {
+      out.push('<feFlood flood-color="#808080" flood-opacity="1" result="rpn"/>');
+      for (let i = 0; i < slots; i++) {
+        out.push(`<feImage href="${rippleMap()}" x="-4" y="-4" width="1" height="1" preserveAspectRatio="none" result="rpi${i}"/>`);
+        out.push(`<feMerge result="rpm${i}"><feMergeNode in="rpn"/><feMergeNode in="rpi${i}"/></feMerge>`);
+        out.push(`<feDisplacementMap in="${src}" in2="rpm${i}" scale="0" xChannelSelector="R" yChannelSelector="G" result="rp${i}"/>`);
+        src = 'rp' + i;
+      }
+    }
+    out.push(`<feGaussianBlur in="${src}" stdDeviation="${o.blur}" edgeMode="duplicate" result="blur"/>`);
     out.push(`<feImage href="${href}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>`);
     if (o.dispersion > 0 && S > 0) {
       const spread = o.dispersion * 0.18;
@@ -183,6 +248,7 @@
 
   // el이 root 안에서 몇 번째 자식을 따라 내려가는지 기록해 복제본에서 같은 요소를 찾습니다
   function pathFrom(root, el) {
+    if (!root.contains(el)) return null; // 거울 대상 밖에 있는 유리: 복제본에서 지울 자기 자신이 없습니다
     const path = [];
     for (let n = el; n && n !== root; n = n.parentElement) {
       path.unshift(Array.prototype.indexOf.call(n.parentElement.children, n));
@@ -190,6 +256,7 @@
     return path;
   }
   function follow(root, path) {
+    if (!path) return null;
     let n = root;
     for (const i of path) n = n && n.children[i];
     return n;
@@ -211,6 +278,9 @@
       this.mapURL = '';
       this.size = { w: 0, h: 0, r: 0, bezel: 0 };
       this._raf = 0;
+      this._ripples = [];
+      this._active = [];
+      this._rippleRaf = 0;
 
       const f = document.createElementNS(NS, 'filter');
       f.setAttribute('id', this.id);
@@ -227,6 +297,7 @@
       this.render();
       this.apply();
       if (ro) ro.observe(el);
+      if (this.opts.ripple) this.bindRipple();
     }
 
     set(next) {
@@ -234,6 +305,7 @@
       Object.assign(this.opts, next);
       this.render();
       this.apply();
+      if (this.opts.ripple) this.bindRipple();
       return this;
     }
 
@@ -244,7 +316,8 @@
     }
 
     get mode() {
-      if (!this.opts.active || this.opts.refraction <= 0) return 'none';
+      // 굴절이 0인 유리(투명한 수면 같은 것)도 물결이 퍼지는 동안에는 필터를 겁니다
+      if (!this.opts.active || (this.opts.refraction <= 0 && !this._ripples.some(Boolean))) return 'none';
       if (supported) return 'backdrop';
       return this.mirrorSource ? 'mirror' : 'none';
     }
@@ -284,7 +357,7 @@
       this._mo = new MutationObserver((list) => {
         const relevant = list.some((m) => {
           const n = m.target.nodeType === 1 ? m.target : m.target.parentElement;
-          return n && !this.el.contains(n) && !n.closest('.lg-mirror');
+          return n && !this.el.contains(n) && !n.closest('.lg-mirror, .lg-ripples');
         });
         if (!relevant) return;
         clearTimeout(t);
@@ -302,7 +375,7 @@
       const clone = src.cloneNode(true);
       const self = follow(clone, pathFrom(src, this.el));
       if (self) self.remove();
-      clone.querySelectorAll('.lg-mirror').forEach((n) => n.remove());
+      clone.querySelectorAll('.lg-mirror, .lg-ripples').forEach((n) => n.remove());
       clone.removeAttribute('id');
       clone.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
       clone.setAttribute('inert', '');
@@ -361,6 +434,121 @@
       });
     }
 
+    /* ---------- 파동 ---------- */
+    bindRipple() {
+      if (this._rippleBound) return;
+      this._rippleBound = true;
+      const el = this.el;
+      el.addEventListener('pointerdown', (e) => {
+        if (!this.opts.ripple || e.button > 0) return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        this.ripple((e.clientX - r.left) * (el.offsetWidth / r.width), (e.clientY - r.top) * (el.offsetHeight / r.height));
+      });
+      // 키보드(Enter·Space)로 누르면 가운데에서 퍼집니다
+      el.addEventListener('click', (e) => {
+        if (this.opts.ripple && e.detail === 0) this.ripple();
+      });
+    }
+
+    /** (x, y)는 요소 왼쪽 위 기준 px. 비우면 가운데. */
+    ripple(x, y, o) {
+      if (reducedMotion()) return this;
+      const cfg = Object.assign({ strength: 1, bounce: true, ring: true }, typeof this.opts.ripple === 'object' ? this.opts.ripple : null, o);
+      const el = this.el;
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      if (!w || !h) return this;
+      if (x == null || y == null) { x = w / 2; y = h / 2; }
+      const far = Math.max(Math.hypot(x, y), Math.hypot(w - x, y), Math.hypot(x, h - y), Math.hypot(w - x, h - y));
+      const rp = {
+        x, y,
+        reach: far + 28,
+        dur: cfg.duration || Math.min(1800, Math.max(760, 560 + far * 1.5)),
+        amp: 46 * cfg.strength,
+        t0: performance.now(),
+        slot: -1,
+        ring: null,
+      };
+      const slots = rippleSlots(this.opts);
+      if (slots) {
+        // 빈 칸을 쓰고, 다 찼으면 가장 오래된 물결의 칸을 넘겨받습니다
+        let slot = -1;
+        for (let i = 0; i < slots; i++) if (!this._ripples[i]) { slot = i; break; }
+        if (slot < 0) {
+          slot = 0;
+          for (let i = 1; i < slots; i++) if (this._ripples[i].t0 < this._ripples[slot].t0) slot = i;
+          this._ripples[slot].slot = -1;
+        }
+        rp.slot = slot;
+        this._ripples[slot] = rp;
+      }
+      if (cfg.ring) rp.ring = this.rippleRing();
+      (this._active || (this._active = [])).push(rp);
+      if (cfg.bounce && el.animate) {
+        el.animate([{ scale: '1' }, { scale: '1.035' }, { scale: '0.992' }, { scale: '1' }], { duration: 620, easing: 'cubic-bezier(.3, .7, .4, 1)' });
+      }
+      this.apply();
+      if (!this._rippleRaf) this._rippleRaf = requestAnimationFrame((t) => this.rippleStep(t));
+      return this;
+    }
+
+    rippleRing() {
+      if (!this._rippleBox || this._rippleBox.parentNode !== this.el) {
+        const box = document.createElement('span');
+        box.className = 'lg-ripples';
+        box.setAttribute('aria-hidden', 'true');
+        box.style.cssText = 'position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none';
+        this.el.appendChild(box);
+        this._rippleBox = box;
+      }
+      const ring = document.createElement('i');
+      ring.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;border-radius:50%;opacity:0;box-shadow:inset 0 0 0 1.25px rgb(255 255 255 / .8)';
+      this._rippleBox.appendChild(ring);
+      return ring;
+    }
+
+    rippleStep(now) {
+      this._rippleRaf = 0;
+      let live = false;
+      for (const rp of this._active) {
+        // 프레임 시각이 누른 시각보다 살짝 이를 수 있어 0 아래로 내려가지 않게 막습니다
+        const t = Math.max(0, Math.min(1, (now - rp.t0) / rp.dur));
+        const R = 4 + (rp.reach - 4) * (1 - Math.pow(1 - t, 1.7));
+        if (rp.slot >= 0) {
+          const img = this.filter.querySelector(`[result="rpi${rp.slot}"]`);
+          const disp = this.filter.querySelector(`[result="rp${rp.slot}"]`);
+          if (img && disp) {
+            const on = t < 1;
+            img.setAttribute('x', on ? (rp.x - R).toFixed(1) : '-4');
+            img.setAttribute('y', on ? (rp.y - R).toFixed(1) : '-4');
+            img.setAttribute('width', on ? (2 * R).toFixed(1) : '1');
+            img.setAttribute('height', on ? (2 * R).toFixed(1) : '1');
+            disp.setAttribute('scale', on ? (rp.amp * Math.pow(1 - t, 1.25) * Math.min(1, t * 12)).toFixed(2) : '0');
+          }
+        }
+        if (rp.ring) {
+          // 하이라이트 고리는 가장 높은 물마루(맵의 바깥쪽 80% 지점)를 따라갑니다
+          const r = R * 0.8;
+          const s = rp.ring.style;
+          s.left = (rp.x - r).toFixed(1) + 'px';
+          s.top = (rp.y - r).toFixed(1) + 'px';
+          s.width = s.height = (2 * r).toFixed(1) + 'px';
+          s.opacity = (0.5 * (1 - t) * Math.min(1, t * 10)).toFixed(3);
+        }
+        if (t >= 1) {
+          rp.done = true;
+          if (rp.ring) rp.ring.remove();
+          if (rp.slot >= 0 && this._ripples[rp.slot] === rp) this._ripples[rp.slot] = null;
+        } else {
+          live = true;
+        }
+      }
+      this._active = this._active.filter((r) => !r.done);
+      if (live) this._rippleRaf = requestAnimationFrame((t) => this.rippleStep(t));
+      else this.apply();
+    }
+
     render() {
       const el = this.el;
       const w = Math.round(el.offsetWidth);
@@ -386,6 +574,8 @@
     }
 
     destroy() {
+      if (this._rippleRaf) cancelAnimationFrame(this._rippleRaf);
+      if (this._rippleBox) this._rippleBox.remove();
       if (ro) ro.unobserve(this.el);
       if (this._mo) this._mo.disconnect();
       if (mirrorIO) mirrorIO.unobserve(this.el);
@@ -410,6 +600,10 @@
     attach(el, opts) {
       if (!el) return null;
       return el.__glass ? el.__glass.set(opts || {}) : new Glass(el, opts);
+    },
+    // 누른 자리에서 물결을 일으킵니다. attach 할 때 ripple 옵션을 주면 누를 때마다 저절로 일어납니다.
+    ripple(el, x, y, opts) {
+      return el && el.__glass ? el.__glass.ripple(x, y, opts) : null;
     },
   };
 })(window);

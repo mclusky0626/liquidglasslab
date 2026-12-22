@@ -36,7 +36,7 @@
     </button>
   </div>
   <div class="topbar__end">
-    <a class="topbar__link" href="../">실험실<span aria-hidden="true"> ↗</span></a>
+    <a class="topbar__link" href="../lab.html">실험실<span aria-hidden="true"> ↗</span></a>
     <button class="icon-btn" id="theme-btn" type="button" aria-label="어두운 테마로 바꾸기">
       <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
       <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -304,7 +304,7 @@
   </dl>
   <aside class="callout callout--note">
     <p class="callout__title">왜 위쪽이 밝을까</p>
-    <p>빛이 표면에 비스듬히 닿을수록 반사율이 커집니다. 판유리는 정면에서 4% 정도만 반사하지만 스치듯 보면 거의 전부를 반사합니다. 실험실의 <a href="../#optics">광학 도해</a>에서 직접 바꿔 볼 수 있습니다.</p>
+    <p>빛이 표면에 비스듬히 닿을수록 반사율이 커집니다. 판유리는 정면에서 4% 정도만 반사하지만 스치듯 보면 거의 전부를 반사합니다. 실험실의 <a href="../lab.html#optics">광학 도해</a>에서 직접 바꿔 볼 수 있습니다.</p>
   </aside>
 </article>
 
@@ -462,7 +462,7 @@
   </aside>
   <aside class="callout callout--note">
     <p class="callout__title">실제 사용 예</p>
-    <p>이 사이트의 <a href="../">실험실</a>은 Chromium에서는 5단계 방식, Safari·Firefox에서는 거울 방식으로 그립니다. 전체 구현은 저장소의 <code>js/glass.js</code>에 있습니다.</p>
+    <p>이 사이트의 <a href="../lab.html">실험실</a>은 Chromium에서는 5단계 방식, Safari·Firefox에서는 거울 방식으로 그립니다. 전체 구현은 저장소의 <code>js/glass.js</code>에 있습니다.</p>
   </aside>
 </article>
 
@@ -478,7 +478,7 @@
   <div class="pg" data-html="f-filter-disp-html f-glass-html" data-css="f-bg-css f-s3-css f-refract-css f-drag-css" data-js="f-glass-js f-map-js f-apply-js f-light-js f-drag-js" data-height="320" data-title="움직임 결과" data-tab="css"></div>
 
   <h2 id="web-motion-spring">튕기는 곡선</h2>
-  <p><code>cubic-bezier(0.34, 1.56, 0.64, 1)</code>의 두 번째 값 1.56이 1을 넘기 때문에, 움직임이 목표를 약 10% 지나쳤다가 돌아옵니다. 실험실의 <a href="../#motion">스프링 곡선</a>에서 이 값을 바꾸며 차이를 볼 수 있습니다.</p>
+  <p><code>cubic-bezier(0.34, 1.56, 0.64, 1)</code>의 두 번째 값 1.56이 1을 넘기 때문에, 움직임이 목표를 약 10% 지나쳤다가 돌아옵니다. 실험실의 <a href="../lab.html#motion">스프링 곡선</a>에서 이 값을 바꾸며 차이를 볼 수 있습니다.</p>
 
   <h2 id="web-motion-rules">끄는 동안과 놓은 뒤를 나누기</h2>
   <dl class="defs">
@@ -541,7 +541,7 @@
   <ul class="checks">
     <li><b>움직임은 <code>transform</code>과 <code>opacity</code>로만.</b> 레이아웃과 페인트를 건너뛰고 합성 단계만 거칩니다. <code>width</code>나 <code>top</code>을 움직이면 매 프레임 레이아웃이 다시 계산됩니다.</li>
     <li><b>크기 애니메이션은 피하기.</b> 크기가 바뀌면 변위 맵을 다시 그려야 합니다(요소 넓이 × 높이만큼 계산). 커졌다 작아지는 효과는 <code>transform: scale()</code>로 만드세요.</li>
-    <li><b>움직이는 배경 위 유리는 적게.</b> 영상이나 애니메이션 위의 유리는 매 프레임 다시 계산됩니다. 실험실의 <a href="../#performance">성능 측정</a>에서 개수에 따른 프레임 변화를 볼 수 있습니다.</li>
+    <li><b>움직이는 배경 위 유리는 적게.</b> 영상이나 애니메이션 위의 유리는 매 프레임 다시 계산됩니다. 실험실의 <a href="../lab.html#performance">성능 측정</a>에서 개수에 따른 프레임 변화를 볼 수 있습니다.</li>
     <li><b>같은 크기의 맵은 재사용.</b> 크기·반경·베젤이 같은 유리는 같은 맵을 써도 됩니다. 실험실 엔진은 맵을 캐시합니다.</li>
     <li><b><code>will-change</code>는 움직이는 동안만.</b> 미리 켜 두면 화면 밖 요소까지 GPU 메모리를 잡아 둡니다.</li>
   </ul>
@@ -556,7 +556,7 @@
   <div class="src-compose" data-file="liquid-glass.html" data-html="f-filter-disp-html f-glass-html" data-css="f-bg-css f-s3-css f-refract-css f-drag-css f-a11y-css" data-js="f-glass-js f-map-js f-apply-js f-light-js f-drag-js"></div>
   <aside class="callout callout--tip">
     <p class="callout__title">다음 단계</p>
-    <p>실험실의 <a href="../#build">직접 만들기</a>에서 굴절, 베젤, 색조, 하이라이트를 눈으로 맞춘 뒤 같은 형식의 코드를 복사할 수 있습니다.</p>
+    <p>실험실의 <a href="../lab.html#build">직접 만들기</a>에서 굴절, 베젤, 색조, 하이라이트를 눈으로 맞춘 뒤 같은 형식의 코드를 복사할 수 있습니다.</p>
   </aside>
 </article>
 
