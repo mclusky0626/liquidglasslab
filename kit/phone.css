@@ -29,4 +29,9 @@
 .p3d__touch.is-on { opacity: 1; }
 
 /* 뒤쪽 벽에 지는 그림자 하나 */
-.p3d__shadow { position: absolute; left: 0; top: 0; width: 375px; height: 812px; border-radius: 74px; transform-origin: 0 0; background: rgb(0 0 0 / .2); filter: blur(44px); pointer-events: none; }
+.p3d__shadow { position: absolute; left: 0; top: 0; width: 375px; height: 812px; transform-origin: 0 0; pointer-events: none; opacity: .2; will-change: transform; }
+.p3d__shadow canvas { position: absolute; left: -132px; top: -132px; width: 639px; height: 1076px; }
+
+/* 느린 기기에서 움직이는 동안만: 굴절 대신 흐린 유리 (kit/phone.js의 beat) */
+.p3d.is-light .gk:not(.lg-mirror-on, .lg-mirror *) { -webkit-backdrop-filter: blur(6px) saturate(1.7) !important; backdrop-filter: blur(6px) saturate(1.7) !important; }
+.p3d.is-light .gk:not(.lg-mirror-on, .lg-mirror *)::before { background: color-mix(in srgb, var(--g-face) calc(var(--g-flat) * 100%), transparent); transition: none; }

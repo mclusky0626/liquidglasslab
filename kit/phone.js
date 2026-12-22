@@ -111,6 +111,27 @@
     return s;
   }
 
+  // 뒤쪽 벽에 지는 그림자. 흐림은 비싸므로 매 프레임 걸지 않고 작은 그림에 한 번만 그려 둡니다
+  function drawShadow(canvas) {
+    const k = 0.25;
+    const pad = 132;
+    const w = (canvas.width = (PT.w + pad * 2) * k);
+    const h = (canvas.height = (PT.h + pad * 2) * k);
+    const c = canvas.getContext('2d');
+    const [x, y, bw, bh, r] = [pad * k, pad * k, PT.w * k, PT.h * k, 74 * k];
+    // 도형은 그림 밖에 두고 흐린 그림자만 안으로 들입니다
+    c.shadowColor = '#000';
+    c.shadowBlur = 88 * k;
+    c.shadowOffsetX = w * 2;
+    c.beginPath();
+    c.moveTo(x + r - w * 2, y);
+    c.arcTo(x + bw - w * 2, y, x + bw - w * 2, y + bh, r);
+    c.arcTo(x + bw - w * 2, y + bh, x - w * 2, y + bh, r);
+    c.arcTo(x - w * 2, y + bh, x - w * 2, y, r);
+    c.arcTo(x - w * 2, y, x + bw - w * 2, y, r);
+    c.fill();
+  }
+
   class Phone {
     constructor(host, opts) {
       this.host = host;
@@ -120,17 +141,20 @@
       this.now = Object.assign({}, this.opts.idle);
       this.to = Object.assign({}, this.opts.idle);
       this.vel = {};
+      this.grade = 0;  // 이 기기에서 낮춘 품질: 0 그대로 · 1 몸체 해상도 · 2 움직일 때 유리까지
+      this._late = 0;
       this.active = false;
       host.classList.add('p3d');
       host.innerHTML = `
-        <div class="p3d__shadow"></div>
+        <div class="p3d__shadow"><canvas></canvas></div>
         <img class="p3d__poster" alt="" draggable="false" src="${Kit.base}assets/phone/poster-${this.opts.idle.yaw ? 'idle' : 'front'}.webp">
         <canvas class="p3d__gl" aria-hidden="true"></canvas>
         <div class="p3d__plane"><div class="p3d__app"></div><div class="p3d__casts" hidden></div><i class="p3d__touch"></i><button class="p3d__wake" type="button" aria-label="${this.opts.wake}"></button></div>`;
       const $ = (s) => host.querySelector(s);
-      this.canvas = $('canvas');
+      this.canvas = $('.p3d__gl');
       this.poster = $('.p3d__poster');
       this.shadow = $('.p3d__shadow');
+      drawShadow(this.shadow.firstElementChild);
       this.plane = $('.p3d__plane');
       this.casts = $('.p3d__casts');
       this.finger = $('.p3d__touch');
@@ -157,7 +181,7 @@
     async load() {
       try {
         const { T, body } = await loadBody();
-        const gl = new T.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+        const gl = new T.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
         gl.toneMapping = T.NeutralToneMapping;
         gl.toneMappingExposure = 1.3;
         const scene = new T.Scene();
@@ -167,8 +191,13 @@
         this.body = body.clone();
         this.body.traverse((o) => {
           if (!o.isMesh) return;
-          // 앞면 유리의 검은 테두리: 조명이 비쳐 회색으로 뜨지 않게 반사를 낮춥니다. 화면은 DOM이 덮습니다
-          if (/^(screen|bezel|island|black)$/.test(o.material.name)) {
+          // 앱에 덮이는 화면과 그 밑의 판: 보이지 않는 넓은 면이므로 조명을 계산하지 않습니다
+          if (/^(screen|black)$/.test(o.material.name)) {
+            o.material = new T.MeshBasicMaterial({ color: 0 });
+            return;
+          }
+          // 앞면 유리의 검은 테두리: 조명이 비쳐 회색으로 뜨지 않게 반사를 낮춥니다
+          if (/^(bezel|island)$/.test(o.material.name)) {
             const m = (o.material = o.material.clone());
             m.color.set(0);
             m.roughness = 0.6;
@@ -178,6 +207,7 @@
         scene.add(this.body);
         this.cam = new T.PerspectiveCamera(FOV, 1, 0.05, 4);
         this.cam.position.z = DIST;
+        if (gl.compileAsync) await gl.compileAsync(scene, this.cam); // 첫 장면에서 멈칫하지 않게 셰이더를 먼저 만듭니다
         this.scene = scene;
         this.gl = gl;
         this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.gl = null; this.flat(); });
@@ -206,12 +236,43 @@
       const same = w === this.w && h === this.h;
       this.w = w;
       this.h = h;
-      if (this.gl) {
-        this.gl.setPixelRatio(Math.min(2, global.devicePixelRatio || 1, Math.sqrt(7e6 / (w * h))));
-        this.gl.setSize(w, h, false);
-      }
+      if (this.gl) this.resolve(true);
       if (!same && !first) this.emit('phone-resize');
       this.paint();
+    }
+
+    /* ---------- 느린 기기 ----------
+       움직이는 동안 프레임이 자꾸 늦으면 한 단계씩 가볍게 그립니다. 앱 화면은 DOM이라 언제나 선명합니다.
+       캔버스 크기를 바꾸는 순간 WebKit은 몸체를 한 장면 비우므로, 낮춘 해상도는 되돌리지 않습니다. */
+    resolve(force) {
+      const full = Math.min(2, global.devicePixelRatio || 1, Math.sqrt(5e6 / (this.w * this.h)));
+      const k = this.grade ? Math.min(1.25, full) : full;
+      if (!force && k === this._ratio) return;
+      this._ratio = k;
+      this.gl.setPixelRatio(k);
+      this.gl.setSize(this.w, this.h, false);
+    }
+    beat() {
+      const t = performance.now();
+      const gap = t - (this._beat || 0);
+      this._beat = t;
+      if (gap < 1) return; // 같은 프레임에 두 번 그린 경우
+      if (gap < 1200 && !document.hidden) {
+        this._moving = true;
+        // 초당 38장보다 느린 프레임이 이어질 때만 단계를 내립니다. 어쩌다 한 번 늦은 것은 넘어갑니다
+        this._late = Math.max(0, this._late + (gap > 26 ? 1 : -0.5));
+        if (this._late >= 8 && this.grade < 2) { this.grade++; this._late = 0; }
+      }
+      // 거울 방식(Safari · Firefox)의 유리는 돌아가는 동안 다시 계산되지 않으므로 그대로 둡니다
+      this.host.classList.toggle('is-light', !!this._moving && this.grade > 1 && global.LiquidGlass.supported);
+      this.resolve();
+      clearTimeout(this._rest);
+      this._rest = setTimeout(() => {
+        if (!this._moving) return;
+        this._moving = false;
+        this._beat = 0;
+        this.host.classList.remove('is-light');
+      }, clamp(gap * 2.5, 300, 1200)); // 프레임이 느릴수록 멈췄는지 더 기다려 봅니다
     }
 
     /* ---------- 자세 ---------- */
@@ -287,6 +348,7 @@
       this.shadow.style.transform = css(shifted(planeMatrix(p, w, h, -0.035), sx, sy + 0.012 * (h / VIEW) * p.zoom));
       this.paintFloat(p, sx, sy);
       if (this.gl) {
+        this.beat();
         this.cam.aspect = w / h;
         this.cam.zoom = p.zoom;
         this.cam.setViewOffset(w, h, -sx, -sy, w, h);
