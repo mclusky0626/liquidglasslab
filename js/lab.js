@@ -474,6 +474,7 @@
     function show(key) {
       paint(stage, key);
       paint(stack, key);
+      stack.parentNode.classList.toggle('is-dark', stack.dataset.tone === 'dark');
       page.innerHTML = key === 'white' ? shelves : songs;
       $('.scroller', stage).scrollTop = key === 'white' ? 58 : 20;
       $('.mscreen', under).innerHTML = SCENES.bottom(key);
@@ -515,7 +516,9 @@
 
     player.addEventListener('player-toggle', () => player.toggleAttribute('playing'));
     const upd = () => {
-      stack.style.setProperty('--gap', (range.value * 0.7).toFixed(1) + 'px');
+      const gap = range.value * 0.7;
+      stack.style.setProperty('--gap', gap.toFixed(1) + 'px');
+      stack.style.setProperty('--fit', Math.min(1, 350 / (188 + gap * 4.05)).toFixed(3)); // 높이 벌릴수록 조금씩 멀어집니다
       labels.classList.toggle('is-flat', +range.value < 12);
       out.textContent = range.value + '%';
       track();

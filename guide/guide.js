@@ -155,9 +155,9 @@
 
   /* ---------- 실행 예제 ---------- */
   // 예제 코드는 사진을 파일 이름으로만 적습니다(복사해 가도 그대로 쓰도록).
-  // 미리보기를 실행할 때만 이 사이트의 assets 폴더 주소로 바꿔 넣습니다.
+  // 미리보기를 실행할 때만 이 사이트의 앨범 커버 주소로 바꿔 넣습니다.
   const ASSETS = new URL(document.body.dataset.assets || '../assets/', location.href).href;
-  const withAssets = (css) => css.replace(/url\("([\w-]+\.(?:jpe?g|png|webp))"\)/g, (m, f) => `url("${ASSETS}${f}")`);
+  const withAssets = (html) => html.replace(/src="([\w-]+\.jpg)"/g, (m, f) => `src="${ASSETS}music/covers/${f}"`);
   let pgCount = 0;
   function buildPlayground(pg) {
     const parts = { html: compose(pg.dataset.html), css: compose(pg.dataset.css), js: compose(pg.dataset.js) };
@@ -201,7 +201,7 @@
     const resetBtn = pg.querySelector('[data-act="reset"]');
     const tabBtns = Array.from(pg.querySelectorAll('.pg__tab'));
 
-    const run = () => { iframe.srcdoc = fullDocument(Object.assign({}, parts, { css: withAssets(parts.css) })); };
+    const run = () => { iframe.srcdoc = fullDocument(Object.assign({}, parts, { html: withAssets(parts.html) })); };
     const paint = () => { code.innerHTML = highlight(parts[current], current); };
     const fit = () => {
       ta.style.height = 'auto';
@@ -290,7 +290,8 @@
   /* ---------- 비교표 ---------- */
   const COMPARE = [
     ['바탕 유리', '<code>backdrop-filter: blur()</code> + <code>background-color</code>', '<a href="#swift-glasseffect"><code>.glassEffect()</code></a>'],
-    ['두께와 빛', '<code>box-shadow: inset</code>, <code>::before</code> 프레넬, <code>::after</code> 링, 포인터 조명', '시스템이 자동으로 그림 (빛의 방향과 주변 색에 반응)'],
+    ['테두리와 그림자', '<code>box-shadow</code>로 가는 선 하나, <code>::after</code>로 위아래의 빛 두 줄', '시스템이 자동으로 그림 (빛의 방향과 주변 색에 반응)'],
+    ['밝기', '흰 막 또는 <code>feComponentTransfer</code> 밝기 표 (<a href="#web-step6">6단계</a>)', '시스템이 뒤 화면에 맞춰 자동으로 고름'],
     ['굴절', '캔버스 변위 맵 + <code>feDisplacementMap</code> (<a href="#web-step5">5단계</a>)', '시스템이 자동으로 그림'],
     ['색조', '<code>background-color</code>의 색과 투명도', '<a href="#swift-variants"><code>.tint(_:)</code></a>'],
     ['누를 때 반응', 'Pointer Events + <code>transform</code>', '<a href="#swift-variants"><code>.interactive()</code></a>, <a href="#swift-buttons"><code>.buttonStyle(.glass)</code></a>'],
@@ -573,9 +574,9 @@
   }
   function attachGlass() {
     if (!LG) return;
-    $$('[data-sx], [data-lg]').forEach((el) => {
-      const opts = parseOpts(el.dataset.sx || el.dataset.lg);
-      const source = el.closest('.mphone__screen, .xp__canvas, .wdemo');
+    $$('[data-sx]').forEach((el) => {
+      const opts = Object.assign({ dispersion: 0 }, parseOpts(el.dataset.sx));
+      const source = el.closest('.xp__canvas');
       if (source) opts.mirror = source;
       LG.attach(el, opts);
     });
@@ -593,56 +594,16 @@
   const PHOTOS = LIBRARY.map(([f]) => `${document.body.dataset.assets || '../assets/'}${f}.jpg`);
   const PHOTO_NAMES = LIBRARY.map(([, n]) => n);
 
-  /* 웹 트랙 개요: 끌 수 있는 완성 예시 */
+  /* 웹 트랙 개요: 앱에 쓰인 미니 플레이어를 목록 위에 띄웁니다 */
   function initWebDemo() {
     const stage = $('#web-final-demo');
-    if (!stage) return;
-    const glass = $('.wdemo__glass', stage);
-    const pos = { x: 0, y: 0 };
-    let moved = false;
-    const place = () => {
-      pos.x = clamp(pos.x, 0, Math.max(0, stage.clientWidth - glass.offsetWidth));
-      pos.y = clamp(pos.y, 0, Math.max(0, stage.clientHeight - glass.offsetHeight));
-      glass.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
-      if (LG) LG.sync(glass);
-    };
-    const center = () => {
-      pos.x = (stage.clientWidth - glass.offsetWidth) * 0.5;
-      pos.y = (stage.clientHeight - glass.offsetHeight) * 0.38;
-      place();
-    };
-    glass.addEventListener('pointerdown', (e) => {
-      const sx = e.clientX - pos.x;
-      const sy = e.clientY - pos.y;
-      glass.setPointerCapture(e.pointerId);
-      glass.classList.add('is-dragging');
-      const mv = (ev) => {
-        moved = true;
-        pos.x = ev.clientX - sx;
-        pos.y = ev.clientY - sy;
-        place();
-      };
-      const up = () => {
-        glass.classList.remove('is-dragging');
-        glass.removeEventListener('pointermove', mv);
-        glass.removeEventListener('pointerup', up);
-        glass.removeEventListener('pointercancel', up);
-      };
-      glass.addEventListener('pointermove', mv);
-      glass.addEventListener('pointerup', up);
-      glass.addEventListener('pointercancel', up);
-    });
-    glass.addEventListener('keydown', (e) => {
-      const step = e.shiftKey ? 60 : 20;
-      const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
-      if (!d) return;
-      e.preventDefault();
-      moved = true;
-      pos.x += d[0];
-      pos.y += d[1];
-      place();
-    });
-    new ResizeObserver(() => (moved ? place() : center())).observe(stage);
+    if (!stage || !window.Kit) return;
+    const { ALBUMS } = window.Kit.data;
+    $('.wdemo__list', stage).innerHTML = ['hebrides', 'figaro', 'goldberg', 'peergynt', 'impromptu', 'american', 'nocturnes', 'wtc', 'valses', 'mavlast', 'preludes']
+      .map((id) => `<music-cell art="${id}" name="${esc(ALBUMS[id].title)}" sub="${esc(ALBUMS[id].artist)}"></music-cell>`).join('');
+    $('.wdemo__page', stage).scrollTop = 64;
+    const player = $('glass-mini-player', stage);
+    player.addEventListener('player-toggle', () => player.toggleAttribute('playing'));
   }
 
   /* Glass 변형: interactive 누르기 */
@@ -658,7 +619,7 @@
 
   /* ---------- 녹아 붙는 유리 (SVG) ----------
      모양을 흐린 뒤 알파를 잘라내는 '구' 필터로 가까운 모양끼리 이어 붙이고,
-     그 모양을 마스크로 써서 흐린 배경 · 색조 · 프레넬 · 테두리를 그립니다. */
+     그 모양을 마스크로 써서 흐린 배경 · 색조 · 테두리를 그립니다. */
   const BLOB_ICONS = {
     pencil: '<path d="M3.5 15.5c2.5-6 4.5-8.5 6.5-6 1.6 2-1.8 6.5.5 7.2 2.2.7 3.6-8.4 6.4-8.2 2 .1.4 6 3.6 6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
     eraser: '<path d="M13.4 4.4a2 2 0 0 1 2.8 0l3.4 3.4a2 2 0 0 1 0 2.8L11 19.2H7.6L4.4 16a2 2 0 0 1 0-2.8z" fill="#fff"/><path d="M8.5 9.4l6.1 6.1" stroke="rgb(0 0 0 / .35)" stroke-width="1.6"/><path d="M11 19.2h8.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
@@ -682,9 +643,8 @@
       `<feGaussianBlur in="SourceGraphic" stdDeviation="8" class="goo-blur"/><feColorMatrix type="matrix" values="${matrix}"/></filter>` +
       `<filter id="${id}-rim" x="-30%" y="-60%" width="160%" height="220%" color-interpolation-filters="sRGB">` +
       `<feGaussianBlur in="SourceGraphic" stdDeviation="8" class="goo-blur" result="b"/><feColorMatrix in="b" type="matrix" values="${matrix}" result="g"/>` +
-      '<feMorphology in="g" operator="erode" radius="1.6" result="e"/><feComposite in="g" in2="e" operator="out"/></filter>' +
+      '<feMorphology in="g" operator="erode" radius=".8" result="e"/><feComposite in="g" in2="e" operator="out"/></filter>' +
       `<filter id="${id}-frost" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="3.5"/><feColorMatrix type="saturate" values="1.5"/></filter>` +
-      `<linearGradient id="${id}-fres" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="140"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
       `<g id="${id}-shapes" fill="#fff">${shapes.map(() => '<rect/>').join('')}</g>` +
       `<mask id="${id}-m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><g filter="url(#${id}-goo)"><use href="#${id}-shapes"/></g></mask>` +
       `<mask id="${id}-r" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><g filter="url(#${id}-rim)"><use href="#${id}-shapes"/></g></mask>` +
@@ -692,10 +652,9 @@
       `<image href="${bg}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>` +
       `<g mask="url(#${id}-m)">` +
       `<image href="${bg}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice" filter="url(#${id}-frost)" transform="translate(${W / 2} ${H / 2}) scale(1.1) translate(${-W / 2} ${-H / 2})"/>` +
-      `<rect width="${W}" height="${H}" fill="#fff" fill-opacity=".16"/>` +
-      `<rect width="${W}" height="${H}" fill="url(#${id}-fres)"/>` +
+      `<rect width="${W}" height="${H}" fill="#28282c" fill-opacity=".26"/>` +
       '</g>' +
-      `<rect width="${W}" height="${H}" fill="#fff" fill-opacity=".9" mask="url(#${id}-r)"/>` +
+      `<rect width="${W}" height="${H}" fill="#fff" fill-opacity=".42" mask="url(#${id}-r)"/>` +
       `<g class="blob-icons">${shapes.map((s) => `<g>${BLOB_ICONS[s.icon]}</g>`).join('')}</g>` +
       '</svg>';
 
@@ -851,31 +810,16 @@
     }
   }
 
-  /* 탭 바: 스크롤하면 작아지고 보조 막대가 같은 줄로 들어갑니다 */
+  /* 탭 바: 이 사이트의 음악 앱을 아이폰 그림에 얹어 보여 줍니다. 보일 때 한 번만 불러옵니다 */
   function initTabbar() {
-    const screen = $('#mphone-screen');
-    if (!screen) return;
-    const scroller = $('#mphone-scroll');
-    scroller.classList.add('scroller');
-    const grid = $('#mphone-grid');
-    const frag = document.createDocumentFragment();
-    for (let i = 0; i < 30; i++) {
-      const p = i % PHOTOS.length;
-      const zoom = Math.floor(i / PHOTOS.length);
-      const tile = document.createElement('i');
-      tile.style.backgroundImage = `url("${PHOTOS[p]}")`;
-      tile.style.backgroundSize = zoom ? 150 + zoom * 60 + '%' : 'cover';
-      tile.style.backgroundPosition = zoom ? `${(i * 37) % 100}% ${((i * 23) % 60) + 10}%` : 'center 25%';
-      frag.appendChild(tile);
-    }
-    grid.appendChild(frag);
-    let lastTop = 0;
-    scroller.addEventListener('scroll', () => {
-      const top = scroller.scrollTop;
-      if (top > lastTop + 4 && top > 30) screen.classList.add('is-min');
-      else if (top < lastTop - 4 || top < 16) screen.classList.remove('is-min');
-      lastTop = top;
-    }, { passive: true });
+    const host = $('#guide-phone');
+    if (!host || !window.Phone3D) return;
+    const io = new IntersectionObserver((list) => {
+      if (!list.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      window.Phone3D.mount(host, { start: 'home', flat: true, always: true, idle: { yaw: 0, pitch: 0, zoom: 1.24 }, front: { zoom: 1.24 } }).setActive(true);
+    }, { rootMargin: '300px' });
+    io.observe(host);
   }
 
   /* 툴바: ToolbarSpacer와 sharedBackgroundVisibility */

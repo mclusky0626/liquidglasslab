@@ -27,6 +27,11 @@
 .sheet h1, .sheet h2, .sheet h3, .sheet p, .sheet ul, .sheet dl, .sheet dd, .sheet figure { margin: 0; padding: 0; }
 .dia { width: 12px; height: 12px; flex: none; color: var(--set); }
 
+/* ---------- 맨 아래 안내문 ---------- */
+.sheet-foot { padding: 18px clamp(16px, 2.4vw, 32px) calc(22px + env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 1px solid rgb(0 0 0 / .1); color: #6e6e73; font-size: 12px; line-height: 1.6; word-break: keep-all; }
+.sheet-foot p { max-width: 72em; margin: 0; }
+.sheet-foot a { color: inherit; }
+
 /* ---------- 위 막대 ---------- */
 .sheet__bar { position: sticky; top: calc(52px + env(safe-area-inset-top, 0px)); z-index: 30; grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; height: var(--bar); padding: 0 12px 0 16px; background: var(--pn); border-bottom: 1px solid var(--ln); }
 .sheet__bar h1 { font-size: 13px; font-weight: 700; white-space: nowrap; }

@@ -6,6 +6,7 @@
      phone.pose({ lift: 1 });          유리 층만 들어 올리기
      phone.app.go('list:quiet');       화면 속 앱 다루기
      { always: true }                  처음부터 끝까지 앱을 켜 두기 (music.html)
+     { flat: true }                    3D 없이 정면 그림만 쓰기 (guide/)
 
    화면을 그림으로 굽지 않으므로 글자가 선명하고, 기울어진 채로도 눌립니다.
    카메라 행렬 하나를 three.js와 CSS matrix3d가 함께 써서 둘이 어긋나지 않습니다.
@@ -139,7 +140,8 @@
       this.bind();
       this.measure();
       new ResizeObserver(() => this.measure()).observe(host);
-      if (this.opts.eager) this.load();
+      if (this.opts.flat) this.flat();
+      else if (this.opts.eager) this.load();
       else {
         const io = new IntersectionObserver((list) => {
           if (!list.some((e) => e.isIntersecting)) return;

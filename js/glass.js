@@ -343,6 +343,28 @@
     }
     return path;
   }
+  // 거울 틀의 기본 배치. :where()라서 페이지에 같은 이름의 규칙이 있으면 그쪽을 따릅니다
+  function mirrorStyle() {
+    if (document.getElementById('lg-style')) return;
+    const css = document.createElement('style');
+    css.id = 'lg-style';
+    css.textContent = ':where(.lg-mirror-on){position:relative;isolation:isolate}'
+      + ':where(.lg-mirror){position:absolute;inset:0;z-index:-2;border-radius:inherit;overflow:hidden;pointer-events:none}'
+      + ':where(.lg-mirror[hidden]){display:none}'
+      + ':where(.lg-mirror__lens){position:absolute;inset:0}';
+    document.head.prepend(css);
+  }
+  // 거울 대상에 배경색이 없으면 그 밑에서 비치는 색을 찾습니다.
+  // 비워 둔 채로 흐리면 빈 곳은 빠지고 그림의 색만 모여, 유리가 옆 그림 색으로 물듭니다
+  function backing(el) {
+    const clear = (c) => !c || c === 'transparent' || /,\s*0\)$/.test(c);
+    if (!clear(getComputedStyle(el).backgroundColor)) return '';
+    for (let n = el.parentElement; n; n = n.parentElement) {
+      const c = getComputedStyle(n).backgroundColor;
+      if (!clear(c)) return c;
+    }
+    return '#fff';
+  }
   function follow(root, path) {
     if (!path) return null;
     let n = root;
@@ -430,6 +452,7 @@
     buildMirror() {
       // 바깥 span이 둥근 모서리로 자르고, 안쪽 span에 필터를 겁니다.
       // 같은 요소에 걸면 모서리 밖 픽셀이 굴절되어 들어와 네모난 가장자리가 생깁니다.
+      mirrorStyle();
       const wrap = document.createElement('span');
       wrap.className = 'lg-mirror';
       wrap.setAttribute('aria-hidden', 'true');
@@ -496,6 +519,7 @@
         height: src.offsetHeight + 'px',
         transform: 'none',
         pointerEvents: 'none',
+        backgroundColor: backing(src),
       });
       this.mirrorLens.replaceChildren(clone);
       this.mirrorClone = clone;

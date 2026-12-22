@@ -8,6 +8,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icon-180.png">
+  <link rel="stylesheet" href="../kit/kit.css">
+  <link rel="stylesheet" href="../kit/app.css">
+  <link rel="stylesheet" href="../kit/phone.css">
   <link rel="stylesheet" href="guide.css">
 </head>
 <body data-track="web" data-assets="../assets/">
@@ -20,7 +25,7 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   </button>
   <a class="brand" href="#web-intro">
-    <span class="brand__drop" aria-hidden="true"></span>
+    <img class="brand__icon" src="../assets/icon.svg" width="24" height="24" alt="">
     <span class="brand__name">Liquid Glass</span>
     <span class="brand__tag">가이드</span>
   </a>
@@ -36,7 +41,12 @@
     </button>
   </div>
   <div class="topbar__end">
-    <a class="topbar__link" href="../lab.html">실험실<span aria-hidden="true"> ↗</span></a>
+    <nav class="topbar__site" aria-label="Liquid Glass">
+      <a class="topbar__link" href="../">개요</a>
+      <a class="topbar__link" href="../components.html">컴포넌트</a>
+      <a class="topbar__link" href="../lab.html">원리</a>
+      <a class="topbar__link" href="../music.html">앱</a>
+    </nav>
     <button class="icon-btn" id="theme-btn" type="button" aria-label="어두운 테마로 바꾸기">
       <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
       <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -66,11 +76,11 @@
       <p class="nav-group__title">만들기</p>
       <ul>
         <li><a href="#web-step1"><span class="nav-num">1</span>흐린 판 만들기</a></li>
-        <li><a href="#web-step2"><span class="nav-num">2</span>테두리와 반사광</a></li>
-        <li><a href="#web-step3"><span class="nav-num">3</span>프레넬과 조명</a></li>
+        <li><a href="#web-step2"><span class="nav-num">2</span>테두리와 그림자</a></li>
+        <li><a href="#web-step3"><span class="nav-num">3</span>밝기 고르기</a></li>
         <li><a href="#web-step4"><span class="nav-num">4</span>변위 맵 그리기</a></li>
         <li><a href="#web-step5"><span class="nav-num">5</span>SVG 필터로 굴절</a></li>
-        <li><a href="#web-step6"><span class="nav-num">6</span>색수차 더하기</a></li>
+        <li><a href="#web-step6"><span class="nav-num">6</span>밝기 곡선 입히기</a></li>
       </ul>
     </div>
     <div class="nav-group">
@@ -143,6 +153,15 @@
     </div>
   </div>
   <p class="sidebar__empty" id="search-empty" hidden>찾는 내용이 없습니다.</p>
+  <div class="sidebar__site">
+    <p class="nav-group__title">Liquid Glass</p>
+    <ul>
+      <li><a href="../">개요</a></li>
+      <li><a href="../components.html">컴포넌트</a></li>
+      <li><a href="../lab.html">원리</a></li>
+      <li><a href="../music.html">앱 열기</a></li>
+    </ul>
+  </div>
 </nav>
 <div class="scrim" id="scrim" hidden></div>
 
@@ -157,34 +176,32 @@
   <header class="chapter__head">
     <p class="crumb">HTML · CSS <span>›</span> 시작하기</p>
     <h1>웹에서 리퀴드 글래스 만들기</h1>
-    <p class="lead">CSS와 SVG 필터만으로 가장자리에서 빛이 꺾이는 유리를 만듭니다. 흐린 판 한 장에서 시작해 층을 하나씩 쌓고, 단계마다 코드를 직접 고쳐 가며 결과를 바로 확인합니다.</p>
+    <p class="lead">목록 위에 떠 있는 미니 플레이어를 CSS와 SVG 필터만으로 유리로 만듭니다. 흐린 판 한 장에서 시작해 층을 하나씩 쌓고, 단계마다 코드를 직접 고쳐 가며 결과를 바로 확인합니다.</p>
     <ul class="meta"><li>6단계</li><li>약 30분</li><li>파일 하나</li></ul>
   </header>
 
-  <div class="wdemo" id="web-final-demo">
-    <img class="wdemo__bg" src="../assets/illust-lineup.jpg" alt="">
-    <div class="wdemo__glass lg" tabindex="0" role="img" aria-label="완성된 유리. 끌어서 옮길 수 있습니다." data-lg="refraction:96;bezel:34;blur:.5;dispersion:.45;saturation:1.4">
-      <span>끌어 보세요</span>
-    </div>
-    <p class="wdemo__caption">완성하면 이렇게 됩니다. 유리를 끌어 그림 위로 옮겨 보세요.</p>
+  <div class="wdemo" id="web-final-demo" data-kit data-glass-root>
+    <div class="wdemo__page scroller" data-glass-behind tabindex="0" role="group" aria-label="유리 뒤의 목록. 위아래로 넘길 수 있습니다."><div class="wdemo__list" inert></div></div>
+    <div class="wdemo__bar"><glass-mini-player song="Raindrop" artist="Frédéric Chopin" art="preludes"></glass-mini-player></div>
   </div>
+  <p class="figure-note">완성하면 이렇게 됩니다. 목록을 위아래로 넘기며 유리 가장자리를 보세요.</p>
 
   <h2 id="web-intro-steps">이 가이드의 순서</h2>
   <p>리퀴드 글래스는 역할이 다른 층을 겹쳐 만듭니다. 앞 단계의 코드 위에 새 층을 더하는 순서라서 처음부터 차례대로 읽는 것을 권합니다.</p>
   <ol class="steps">
     <li><a href="#web-step1"><b>흐린 판 만들기</b><span><code>backdrop-filter</code>로 뒤의 화면을 흐리게</span></a></li>
-    <li><a href="#web-step2"><b>테두리와 반사광</b><span>안쪽 그림자와 원뿔형 링으로 두께 만들기</span></a></li>
-    <li><a href="#web-step3"><b>프레넬과 조명</b><span>위가 밝은 그라데이션과 포인터를 따라가는 빛</span></a></li>
+    <li><a href="#web-step2"><b>테두리와 그림자</b><span>둘레에 가는 선 하나, 위아래에 빛 한 줄씩</span></a></li>
+    <li><a href="#web-step3"><b>밝기 고르기</b><span>뒤에 무엇이 지나가든 글자가 읽히게</span></a></li>
     <li><a href="#web-step4"><b>변위 맵 그리기</b><span>캔버스로 '어느 쪽으로 밀지'를 색으로 그리기</span></a></li>
     <li><a href="#web-step5"><b>SVG 필터로 굴절</b><span><code>feDisplacementMap</code>을 화면 뒤에 걸기</span></a></li>
-    <li><a href="#web-step6"><b>색수차 더하기</b><span>빨강·초록·파랑을 조금씩 다르게 밀기</span></a></li>
+    <li><a href="#web-step6"><b>밝기 곡선 입히기</b><span>흰 막 대신 필터가 밝기를 정하게</span></a></li>
   </ol>
 
   <h2 id="web-intro-need">준비물</h2>
   <ul>
     <li>텍스트 편집기와 브라우저. 예제는 모두 HTML 파일 하나로 동작합니다.</li>
     <li>굴절까지 확인하려면 Chrome이나 Edge가 필요합니다. 이유는 <a href="#web-support">브라우저 지원</a>에서 설명합니다.</li>
-    <li>CSS 선택자, <code>position</code>, 의사 요소(<code>::before</code>, <code>::after</code>)를 아는 정도면 충분합니다.</li>
+    <li>CSS 선택자, <code>position</code>, 의사 요소(<code>::after</code>)를 아는 정도면 충분합니다.</li>
   </ul>
 
   <aside class="callout callout--swift">
@@ -204,8 +221,7 @@
     <table>
       <thead><tr><th scope="col">기능</th><th scope="col">Chrome · Edge</th><th scope="col">Safari</th><th scope="col">Firefox</th><th scope="col">쓰는 단계</th></tr></thead>
       <tbody>
-        <tr><td><code>backdrop-filter: blur()</code></td><td class="yes">지원</td><td class="yes">지원</td><td class="yes">지원</td><td>1단계</td></tr>
-        <tr><td><code>mask-composite</code></td><td class="yes">지원</td><td class="yes">지원</td><td class="yes">지원</td><td>2단계</td></tr>
+        <tr><td><code>backdrop-filter: blur()</code></td><td class="yes">지원</td><td class="yes">지원</td><td class="yes">지원</td><td>1~3단계</td></tr>
         <tr><td>캔버스 <code>ImageData</code></td><td class="yes">지원</td><td class="yes">지원</td><td class="yes">지원</td><td>4단계</td></tr>
         <tr><td><code>backdrop-filter: url(#필터)</code></td><td class="yes">지원</td><td class="no">미지원</td><td class="no">미지원</td><td>5·6단계</td></tr>
         <tr><td><code>filter: url(#필터)</code></td><td class="yes">지원</td><td class="yes">지원</td><td class="yes">지원</td><td>대체 방식</td></tr>
@@ -234,20 +250,20 @@
     <ul class="meta"><li><code>backdrop-filter</code></li><li><code>background-color</code></li></ul>
   </header>
 
-  <p>배경에는 시카고 도심 사진을 깔아 둡니다. 빌딩의 곧은 선이 많아 유리가 뒤의 화면을 어떻게 바꾸는지 눈으로 확인하기 좋습니다. 코드를 고치면 결과가 바로 바뀝니다. <b>편집</b>을 눌러 <code>blur(14px)</code>의 숫자를 바꿔 보세요.</p>
-  <div class="pg" data-html="f-glass-html" data-css="f-bg-css f-s1-css" data-height="300" data-title="1단계 결과"></div>
+  <p>유리 뒤에는 앨범 목록을 깔아 둡니다. 그림과 글자가 섞여 있어 유리가 뒤의 화면을 어떻게 바꾸는지 눈으로 확인하기 좋습니다. 결과를 위아래로 넘겨 보고, <b>편집</b>을 눌러 <code>blur(12px)</code>의 숫자를 바꿔 보세요.</p>
+  <div class="pg" data-html="f-page-html f-glass-html" data-css="f-s1-css f-page-css" data-tab="css" data-height="340" data-title="1단계 결과"></div>
 
   <h2 id="web-step1-how">코드 설명</h2>
   <dl class="defs">
-    <dt><code>blur(14px)</code></dt><dd>뒤의 화면을 14px 반지름으로 흐립니다. 숫자가 클수록 뒤가 덜 보입니다.</dd>
-    <dt><code>saturate(180%)</code></dt><dd>흐리면 색이 탁해지므로 채도를 되살립니다. 유리 아래 색이 맑게 비쳐 보이는 이유입니다.</dd>
-    <dt><code>background-color</code></dt><dd>8% 흰색으로 유리의 색조를 정합니다. 투명도를 올리면 서리 낀 유리가 됩니다.</dd>
+    <dt><code>blur(12px)</code></dt><dd>뒤의 화면을 12px 반지름으로 흐립니다. 숫자가 클수록 뒤가 덜 보입니다.</dd>
+    <dt><code>saturate(180%)</code></dt><dd>흐리면 색이 탁해지므로 채도를 되살립니다. 앨범 커버의 색이 유리에 맑게 비치는 이유입니다.</dd>
+    <dt><code>background-color</code></dt><dd>반쯤 비치는 흰 막입니다. 위에 놓인 글자가 읽히게 하는 층이라 <a href="#web-step3">3단계</a>에서 다시 다룹니다.</dd>
     <dt><code>-webkit-backdrop-filter</code></dt><dd>예전 Safari를 위한 접두사 버전입니다. 같은 값을 두 번 적습니다.</dd>
   </dl>
 
   <aside class="callout callout--tip">
     <p class="callout__title">팁</p>
-    <p>흐림을 크게 키우면 리퀴드 글래스보다 예전의 반투명 UI(글래스모피즘)에 가까워집니다. 리퀴드 글래스는 흐림을 약하게 두고, 두께는 굴절과 테두리 빛으로 표현합니다.</p>
+    <p>흐림을 크게 키우면 리퀴드 글래스보다 예전의 반투명 UI(글래스모피즘)에 가까워집니다. 리퀴드 글래스는 흐림을 약하게 두고, 두께는 굴절과 테두리로 표현합니다.</p>
   </aside>
   <aside class="callout callout--swift">
     <p class="callout__title">SwiftUI에서는</p>
@@ -258,53 +274,46 @@
 <article class="chapter" id="web-step2" data-track="web" hidden>
   <header class="chapter__head">
     <p class="crumb">HTML · CSS <span>›</span> 만들기 <span>›</span> 2단계</p>
-    <h1>테두리와 반사광</h1>
-    <p class="lead">얇은 빛의 테두리가 판에 두께를 줍니다. 안쪽 그림자 두 줄과, 테두리만 남긴 원뿔형 그라데이션을 더합니다.</p>
-    <ul class="meta"><li><code>box-shadow: inset</code></li><li><code>conic-gradient</code></li><li><code>mask-composite</code></li></ul>
+    <h1>테두리와 그림자</h1>
+    <p class="lead">둘레에 가는 선 하나, 위아래에 빛 한 줄씩. 1픽셀이 채 안 되는 선들이 판에 두께를 줍니다.</p>
+    <ul class="meta"><li><code>box-shadow</code></li><li><code>::after</code></li></ul>
   </header>
 
-  <div class="pg" data-html="f-glass-html" data-css="f-bg-css f-s2-css" data-height="300" data-title="2단계 결과"></div>
+  <div class="pg" data-html="f-page-html f-glass-html" data-css="f-s2-css f-page-css" data-tab="css" data-height="340" data-title="2단계 결과"></div>
 
-  <h2 id="web-step2-shadow">안쪽 그림자로 두께 만들기</h2>
-  <p>위쪽 안쪽에 1px 밝은 선을 그으면 빛을 받는 윗면처럼 보이고, 아래쪽에 옅은 선을 그으면 반대편 반사처럼 보입니다. 마지막 바깥 그림자는 유리를 배경에서 띄웁니다.</p>
+  <h2 id="web-step2-lines">선 하나, 빛 두 줄</h2>
+  <dl class="defs">
+    <dt><code>0 0 0 .5px</code></dt><dd>둘레를 도는 머리카락 굵기의 선. 흰 화면 위에서도 유리의 모양을 알려 줍니다.</dd>
+    <dt><code>0 6px 20px</code></dt><dd>떠 있다는 것만 알려 주는 옅은 그림자. 흰 화면에서는 있는 줄 모를 만큼 옅어야 합니다.</dd>
+    <dt><code>inset 0 .6px</code><br><code>inset 0 -.6px</code></dt><dd>위와 아래에 맺히는 빛. 위아래로만 밀었기 때문에 둥근 양 끝으로 갈수록 저절로 가늘어지다 사라집니다.</dd>
+  </dl>
+  <p>안쪽 빛은 <code>::after</code>에 따로 둡니다. 유리 안의 그림이나 단추가 가장자리까지 차 있어도 빛이 그 위에 그려지도록 하기 위해서입니다.</p>
 
-  <h2 id="web-step2-ring">테두리만 남기는 링</h2>
-  <p><code>::after</code>에 원뿔형 그라데이션을 채운 다음, 안쪽을 지워 <code>padding</code> 두께만큼의 링만 남깁니다. 마스크 두 장을 겹쳐 <code>exclude</code>로 합치면 겹치는 부분(안쪽)이 사라집니다.</p>
-  <script type="text/plain" class="src" data-lang="css" data-file="ring.css">
-    .glass::after {
-      padding: 1px;                                        /* 링 두께 */
-      background: conic-gradient(from -45deg, …);           /* 빛이 맺히는 각도 */
-      mask:
-        linear-gradient(#000 0 0) content-box exclude,      /* 안쪽(content-box)만 */
-        linear-gradient(#000 0 0);                          /* 전체 */
-    }
-  </script>
-  <aside class="callout callout--note">
-    <p class="callout__title">참고</p>
-    <p>Safari 예전 버전은 표준 <code>mask</code> 대신 <code>-webkit-mask</code>와 <code>-webkit-mask-composite: xor</code>를 씁니다. 그래서 예제에 두 가지를 모두 적었습니다. 표준 문법을 뒤에 둬야 지원하는 브라우저가 표준을 씁니다.</p>
-  </aside>
+  <h2 id="web-step2-why">왜 빙 두르지 않을까</h2>
+  <p>둘레 전체를 밝게 두르거나 무지갯빛을 넣으면 유리보다 네온사인에 가까워집니다. 아이폰의 음악 앱 화면을 확대해 보면 밝은 선은 위아래에만 있고, 굵기는 0.6pt 남짓입니다. <a href="../lab.html#layers">원리 페이지</a>에서 이 겹만 껐다 켜며 비교할 수 있습니다.</p>
 </article>
 
 <article class="chapter" id="web-step3" data-track="web" hidden>
   <header class="chapter__head">
     <p class="crumb">HTML · CSS <span>›</span> 만들기 <span>›</span> 3단계</p>
-    <h1>프레넬과 조명</h1>
-    <p class="lead">유리는 비스듬히 볼수록 더 많이 반사합니다. 위쪽이 밝은 그라데이션으로 이 현상(프레넬 효과)을 흉내 내고, 포인터를 따라 움직이는 하이라이트를 더합니다.</p>
-    <ul class="meta"><li><code>::before</code></li><li><code>radial-gradient</code></li><li>CSS 변수</li></ul>
+    <h1>밝기 고르기</h1>
+    <p class="lead">유리 위의 글자는 뒤에 무엇이 지나가든 읽혀야 합니다. 막의 색과 농도로 뒤 화면의 밝기 범위를 좁힙니다.</p>
+    <ul class="meta"><li><code>background-color</code></li><li>밝은 유리</li><li>어두운 유리</li></ul>
   </header>
 
-  <p>결과 위에서 포인터를 움직여 보세요. 하이라이트가 따라오고, 테두리에서 가장 밝은 부분이 포인터 쪽으로 돕니다.</p>
-  <div class="pg" data-html="f-glass-html" data-css="f-bg-css f-s3-css" data-js="f-glass-js f-light-js" data-height="300" data-title="3단계 결과"></div>
+  <p>결과의 <b>화면 바꾸기</b>를 눌러 보세요. 흰 화면에서는 검은 글자, 파란 화면에서는 흰 글자로 바뀌고 막의 색도 함께 바뀝니다.</p>
+  <div class="pg" data-html="f-theme-html f-page-html f-glass-html" data-css="f-s3-css f-s2-css f-page-css" data-js="f-glass-js f-theme-js" data-tab="css" data-height="340" data-title="3단계 결과"></div>
 
-  <h2 id="web-step3-vars">CSS 변수로 JS와 연결하기</h2>
-  <p>JS는 좌표만 계산해 CSS 변수에 넣고, 그리는 일은 CSS가 맡습니다. 스타일을 직접 바꾸는 것보다 코드가 짧고, 변수가 없을 때의 기본값(<code>var(--lx, 30%)</code>)도 정해 둘 수 있습니다.</p>
-  <dl class="defs">
-    <dt><code>--lx</code>, <code>--ly</code></dt><dd>유리 안에서의 포인터 위치. 방사형 하이라이트의 중심이 됩니다.</dd>
-    <dt><code>--angle</code></dt><dd>유리 중심에서 포인터까지의 방향. 위쪽이 0도이고 시계 방향으로 커집니다. 원뿔형 링의 시작 각도로 씁니다.</dd>
-  </dl>
+  <h2 id="web-step3-veil">흰 막이 하는 일</h2>
+  <p>반투명한 막을 덮으면 뒤의 밝기가 막의 색 쪽으로 당겨집니다.</p>
+  <p class="formula">보이는 밝기 = 뒤의 밝기 × (1 − <var>농도</var>) + 막의 밝기 × <var>농도</var></p>
+  <p>흰 막의 농도가 0.5이면 뒤의 검은 글자(0)는 0.5까지만 어두워지고, 흰 바탕(1)은 그대로 1입니다. 뒤의 글자는 회색으로 옅어지고, 그 위에 놓인 검은 글자는 또렷하게 남습니다.</p>
+
+  <h2 id="web-step3-dark">어두운 화면에서는 반대로</h2>
+  <p>색이 짙은 화면 위에서는 흰 글자를 쓰고 막도 어두운 색으로 바꿉니다. 뒤에 흰 글자가 지나가도 막이 눌러 주므로 위의 글자가 이깁니다. 어떤 유리를 쓸지는 화면의 배경색으로 정합니다. <a href="../components.html#glass-tab-bar">컴포넌트 시트</a>에서 같은 탭 막대가 화면마다 어떻게 달라지는지 볼 수 있습니다.</p>
   <aside class="callout callout--note">
-    <p class="callout__title">왜 위쪽이 밝을까</p>
-    <p>빛이 표면에 비스듬히 닿을수록 반사율이 커집니다. 판유리는 정면에서 4% 정도만 반사하지만 스치듯 보면 거의 전부를 반사합니다. 실험실의 <a href="../lab.html#optics">광학 도해</a>에서 직접 바꿔 볼 수 있습니다.</p>
+    <p class="callout__title">가장 나쁜 자리에서 확인하기</p>
+    <p>밝은 유리는 뒤에 검은 그림이 올 때, 어두운 유리는 뒤에 흰 그림이 올 때 가장 읽기 어렵습니다. 그 두 자리에서 글자와의 대비가 4.5:1을 넘는지 보고 농도를 정하세요.</p>
   </aside>
 </article>
 
@@ -319,8 +328,8 @@
   <h2 id="web-step4-color">색으로 적은 방향</h2>
   <p>빨강(R) 채널이 가로 방향, 초록(G) 채널이 세로 방향입니다. 값 128이 '움직이지 않음'이고, 128보다 크면 오른쪽(아래), 작으면 왼쪽(위)의 픽셀을 가져옵니다. 5단계의 필터는 이 값을 다음 식으로 거리로 바꿉니다.</p>
   <p class="formula">밀리는 거리 = <var>scale</var> × (채널 값 ÷ 255 − 0.5)</p>
-  <p>이번 단계의 결과는 맵 자체입니다. 가운데는 회색(128, 128)이라 아무것도 밀리지 않고, 가장자리로 갈수록 색이 진해집니다. 베젤 폭을 바꿔 보세요.</p>
-  <div class="pg" data-html="f-map-html" data-css="f-map-css" data-js="f-map-js f-map-view-js" data-height="320" data-title="4단계 결과"></div>
+  <p>이번 단계의 결과는 미니 플레이어 크기의 맵 자체입니다. 가운데는 회색(128, 128)이라 아무것도 밀리지 않고, 가장자리로 갈수록 색이 진해집니다. 베젤 폭을 바꿔 보세요.</p>
+  <div class="pg" data-html="f-map-html" data-css="f-map-css" data-js="f-map-js f-map-view-js" data-height="240" data-title="4단계 결과"></div>
 
   <h2 id="web-step4-sdf">가장자리까지의 거리와 방향</h2>
   <p>픽셀마다 두 가지를 구합니다. 둥근 사각형의 가장자리까지 거리(<code>dist</code>, 안쪽이 음수)와, 가장 가까운 가장자리의 바깥 방향(<code>nx</code>, <code>ny</code>)입니다. 모서리 근처에서는 모서리 원의 중심 방향이, 나머지에서는 가까운 변의 수직 방향이 됩니다.</p>
@@ -329,7 +338,7 @@
   <h2 id="web-step4-profile">베젤의 단면 모양</h2>
   <p>가장자리에서 베젤 폭만큼 안쪽으로 들어오는 동안 변위가 1에서 0으로 줄어듭니다. 줄어드는 모양은 원호 단면을 따릅니다.</p>
   <p class="formula"><var>t</var> = 1 + <var>dist</var> ÷ <var>bezel</var> &nbsp;&nbsp;(가장자리 1, 안쪽 끝 0)<br>세기 = 1 − √(1 − <var>t</var>²)</p>
-  <p>원호는 가장자리에서 가장 가파르게 휘므로, 변위가 가장자리에 몰리고 가운데는 평평하게 남습니다. 렌즈 가운데로는 글자가 그대로 보이고 테두리에서만 휘는 이유입니다.</p>
+  <p>원호는 가장자리에서 가장 가파르게 휘므로, 변위가 가장자리에 몰리고 가운데는 평평하게 남습니다. 유리 가운데로는 뒤가 그대로 보이고 테두리에서만 휘는 이유입니다.</p>
   <aside class="callout callout--warn">
     <p class="callout__title">주의</p>
     <p>캔버스 크기는 유리 요소의 CSS 크기와 같아야 합니다. 크기가 다르면 필터가 맵을 늘려 붙이면서 가장자리의 위치가 어긋납니다.</p>
@@ -340,18 +349,18 @@
   <header class="chapter__head">
     <p class="crumb">HTML · CSS <span>›</span> 만들기 <span>›</span> 5단계</p>
     <h1>SVG 필터로 굴절시키기</h1>
-    <p class="lead">4단계의 맵을 SVG 필터에 넣고 <code>backdrop-filter: url()</code>로 요소 뒤의 화면에 겁니다. Chrome이나 Edge에서 보면 유리 가장자리에서 빌딩의 곧은 선이 휘어집니다.</p>
+    <p class="lead">4단계의 맵을 SVG 필터에 넣고 <code>backdrop-filter: url()</code>로 요소 뒤의 화면에 겁니다. Chrome이나 Edge에서 목록을 넘겨 보면, 앨범 커버가 유리 가장자리에서 휘고 뒤집히며 지나갑니다.</p>
     <ul class="meta"><li><code>&lt;feImage&gt;</code></li><li><code>&lt;feDisplacementMap&gt;</code></li><li>Chromium 전용</li></ul>
   </header>
 
   <h2 id="web-step5-pipeline">필터의 처리 순서</h2>
   <ol class="pipeline">
-    <li><code>feGaussianBlur</code><span>배경을 0.5px만 흐려 픽셀이 계단처럼 끊기는 것을 막습니다.</span></li>
+    <li><code>feGaussianBlur</code><span>배경을 0.7px만 흐려 픽셀이 계단처럼 끊기는 것을 막습니다.</span></li>
     <li><code>feImage</code><span>캔버스로 그린 맵을 요소 크기로 불러옵니다.</span></li>
-    <li><code>feDisplacementMap</code><span>맵의 R·G 값만큼 배경 픽셀을 옮깁니다. <code>scale</code>이 굴절 강도입니다.</span></li>
+    <li><code>feDisplacementMap</code><span>맵의 R·G 값만큼 배경 픽셀을 옮깁니다. <code>scale</code>이 굴절 강도이고, 가장자리에서는 그 절반인 30px 떨어진 곳을 가져옵니다.</span></li>
     <li><code>feColorMatrix</code><span>채도를 살짝 올려 맑은 유리 색을 냅니다.</span></li>
   </ol>
-  <div class="pg" data-html="f-filter-html f-glass-html" data-css="f-bg-css f-s3-css f-refract-css" data-js="f-glass-js f-map-js f-apply-js f-light-js" data-height="300" data-title="5단계 결과"></div>
+  <div class="pg" data-html="f-filter-html f-page-html f-glass-html" data-css="f-refract-css f-s2-css f-page-css" data-js="f-glass-js f-map-js f-apply-js" data-height="340" data-title="5단계 결과"></div>
 
   <h2 id="web-step5-notes">놓치기 쉬운 세 가지</h2>
   <dl class="defs">
@@ -371,7 +380,7 @@
       const radius = parseFloat(getComputedStyle(glass).borderTopLeftRadius);
       map.setAttribute('width', width);
       map.setAttribute('height', height);
-      map.setAttribute('href', makeDisplacementMap(width, height, radius, 28));
+      map.setAttribute('href', makeDisplacementMap(width, height, radius, 16));
     }).observe(glass);
   </script>
 </article>
@@ -379,23 +388,56 @@
 <article class="chapter" id="web-step6" data-track="web" hidden>
   <header class="chapter__head">
     <p class="crumb">HTML · CSS <span>›</span> 만들기 <span>›</span> 6단계</p>
-    <h1>색수차 더하기</h1>
-    <p class="lead">실제 유리는 색마다 꺾이는 정도가 조금씩 다릅니다. 빨강·초록·파랑을 다른 세기로 밀어 가장자리에 프리즘 같은 색 갈라짐을 만듭니다.</p>
-    <ul class="meta"><li><code>feColorMatrix</code></li><li><code>feBlend mode="screen"</code></li></ul>
+    <h1>밝기 곡선 입히기</h1>
+    <p class="lead">흰 막은 유리 전체를 뿌옇게 만듭니다. 막을 걷어 내고 밝기를 필터 안에서 정하면, 어두운 곳만 들어 올리고 밝은 곳은 맑게 남길 수 있습니다.</p>
+    <ul class="meta"><li><code>&lt;feComposite&gt;</code></li><li><code>&lt;feComponentTransfer&gt;</code></li></ul>
   </header>
 
-  <div class="pg" data-html="f-filter-disp-html f-glass-html" data-css="f-bg-css f-s3-css f-refract-css" data-js="f-glass-js f-map-js f-apply-js f-light-js" data-height="300" data-title="6단계 결과"></div>
+  <div class="pg" data-html="f-filter-tone-html f-page-html f-glass-html" data-css="f-refract-tone-css f-s2-css f-page-css" data-js="f-glass-js f-map-js f-apply-js" data-height="340" data-title="6단계 결과"></div>
 
-  <h2 id="web-step6-how">채널을 나눴다 다시 합치기</h2>
-  <ol>
-    <li>같은 맵으로 <code>feDisplacementMap</code>을 세 번 돌리되 <code>scale</code>을 83.5, 90, 96.5로 조금씩 다르게 줍니다.</li>
-    <li><code>feColorMatrix</code>로 각 결과에서 한 채널만 남깁니다. 첫 번째는 빨강만, 두 번째는 초록만, 세 번째는 파랑만.</li>
-    <li><code>feBlend mode="screen"</code>으로 세 장을 겹칩니다. 빨강·초록·파랑이 각각 한 장씩이라 합치면 원래 색이 됩니다.</li>
+  <h2 id="web-step6-mix">선명한 상과 번진 상 섞기</h2>
+  <p>굴절된 상을 18px로 한 번 더 흐린 다음 두 장을 섞습니다. 번진 상이 유리의 바탕색을 만들고, 선명한 상이 뒤에 놓인 것의 윤곽을 남깁니다.</p>
+  <p class="formula">결과 = <var>k1</var> × 선명 × 번짐 + <var>k2</var> × 선명 + <var>k3</var> × 번짐</p>
+  <p><code>k1</code>이 음수라서 주변이 밝을수록 선명한 상의 몫이 줄어듭니다. 검은 화면에서는 0.55, 흰 화면에서는 0.13입니다. 흰 목록에서는 지나가는 글자가 옅어지고, 짙은 앨범 커버 위에서는 그림이 또렷하게 비칩니다.</p>
+
+  <h2 id="web-step6-table">밝기 표 읽기</h2>
+  <p><code>tableValues</code>는 뒤 화면의 밝기 0~1을 여덟 칸으로 나누어, 눈금마다 유리에서 보일 밝기를 적은 표입니다. 위가 뒤 화면, 아래가 유리입니다.</p>
+  <ol class="tones" aria-label="뒤 화면의 밝기가 유리에서 보이는 밝기">
+    <li><i style="background: rgb(0 0 0)"></i><i style="background: rgb(121 121 121)"></i><span>0</span><b>.475</b></li>
+    <li><i style="background: rgb(32 32 32)"></i><i style="background: rgb(135 135 135)"></i><span>.125</span><b>.53</b></li>
+    <li><i style="background: rgb(64 64 64)"></i><i style="background: rgb(150 150 150)"></i><span>.25</span><b>.59</b></li>
+    <li><i style="background: rgb(96 96 96)"></i><i style="background: rgb(163 163 163)"></i><span>.375</span><b>.64</b></li>
+    <li><i style="background: rgb(128 128 128)"></i><i style="background: rgb(176 176 176)"></i><span>.5</span><b>.69</b></li>
+    <li><i style="background: rgb(159 159 159)"></i><i style="background: rgb(199 199 199)"></i><span>.625</span><b>.78</b></li>
+    <li><i style="background: rgb(191 191 191)"></i><i style="background: rgb(224 224 224)"></i><span>.75</span><b>.88</b></li>
+    <li><i style="background: rgb(223 223 223)"></i><i style="background: rgb(242 242 242)"></i><span>.875</span><b>.95</b></li>
+    <li><i style="background: rgb(255 255 255)"></i><i style="background: rgb(248 248 248)"></i><span>1</span><b>.973</b></li>
   </ol>
-  <p>파랑을 가장 세게 미는 이유는 실제 유리에서 파장이 짧은 빛일수록 더 많이 꺾이기 때문입니다. 세 값의 차이가 클수록 색이 많이 갈라집니다. 다이아몬드처럼 분산이 큰 재질은 차이를 크게, 물처럼 작은 재질은 작게 두면 됩니다.</p>
+  <p>검은색은 중간 회색까지만 어두워지고, 흰색은 아주 조금 낮아져 흰 화면 위에서도 유리가 구분됩니다. 어두운 유리에는 밝은 쪽을 누르는 표를 씁니다.</p>
+  <script type="text/plain" class="src" data-lang="html" data-file="dark-glass.svg">
+    <!-- 어두운 유리: 흰 글자가 읽히도록 전체를 조금씩 어둡게 -->
+    <feFuncR type="table" tableValues="0 .272 .545 .82 .97"/>
+    <feFuncG type="table" tableValues="0 .272 .545 .82 .97"/>
+    <feFuncB type="table" tableValues="0 .272 .545 .82 .97"/>
+  </script>
+
+  <h2 id="web-step6-dispersion">선택: 색수차</h2>
+  <p>실제 유리는 색마다 꺾이는 정도가 조금씩 다릅니다. 하지만 창유리처럼 얇은 유리에서는 눈에 띄지 않고, 음악 앱의 유리에도 색 번짐은 없습니다. 그래서 기본 예제에는 넣지 않았습니다. 다이아몬드처럼 분산이 큰 재질을 흉내 낼 때만, 채널마다 <code>scale</code>을 조금씩 달리해 세 번 굴절시킨 다음 합칩니다.</p>
+  <script type="text/plain" class="src" data-lang="html" data-file="dispersion.svg">
+    <!-- 빨강은 약하게, 파랑은 세게 밀고 한 채널씩만 남깁니다 -->
+    <feDisplacementMap in="blur" in2="map" scale="55" xChannelSelector="R" yChannelSelector="G" result="dr"/>
+    <feColorMatrix in="dr" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
+    <feDisplacementMap in="blur" in2="map" scale="60" xChannelSelector="R" yChannelSelector="G" result="dg"/>
+    <feColorMatrix in="dg" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"/>
+    <feDisplacementMap in="blur" in2="map" scale="65" xChannelSelector="R" yChannelSelector="G" result="db"/>
+    <feColorMatrix in="db" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue"/>
+    <!-- 세 장을 겹치면 원래 색이 됩니다 -->
+    <feBlend in="red" in2="green" mode="screen" result="rg"/>
+    <feBlend in="rg" in2="blue" mode="screen" result="refract"/>
+  </script>
   <aside class="callout callout--warn">
     <p class="callout__title">성능</p>
-    <p>색수차를 넣으면 굴절 계산이 세 배가 됩니다. 화면에 유리가 많거나 뒤의 배경이 계속 움직인다면 이 단계는 빼는 편이 낫습니다.</p>
+    <p>색수차를 넣으면 굴절 계산이 세 배가 됩니다. 화면에 유리가 많거나 뒤의 배경이 계속 움직인다면 쓰지 않는 편이 낫습니다.</p>
   </aside>
 </article>
 
@@ -410,13 +452,15 @@
   <p>지금까지의 예제가 이미 이 방식입니다. 기본 규칙에는 모든 브라우저가 아는 <code>blur()</code>를 적고, 굴절은 지원을 확인한 뒤 붙이는 클래스에만 둡니다. 지원하지 않는 브라우저는 클래스가 붙지 않으니 흐린 유리로 보입니다.</p>
   <script type="text/plain" class="src" data-lang="css" data-file="fallback.css">
     .glass {
-      /* 모든 브라우저: 흐림 */
-      -webkit-backdrop-filter: blur(14px) saturate(180%);
-      backdrop-filter: blur(14px) saturate(180%);
+      /* 모든 브라우저: 흐림과 흰 막 */
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      backdrop-filter: blur(12px) saturate(180%);
+      background-color: rgb(255 255 255 / .5);
     }
     .glass.is-refractive {
-      /* Chromium에서만 JS가 붙이는 클래스: 굴절 */
+      /* Chromium에서만 JS가 붙이는 클래스: 굴절과 밝기 곡선 */
       backdrop-filter: url(#liquid-glass);
+      background-color: transparent;
     }
   </script>
 
@@ -462,7 +506,7 @@
   </aside>
   <aside class="callout callout--note">
     <p class="callout__title">실제 사용 예</p>
-    <p>이 사이트의 <a href="../lab.html">실험실</a>은 Chromium에서는 5단계 방식, Safari·Firefox에서는 거울 방식으로 그립니다. 전체 구현은 저장소의 <code>js/glass.js</code>에 있습니다.</p>
+    <p>이 사이트의 <a href="../music.html">음악 앱</a>은 Chromium에서는 6단계 방식, Safari·Firefox에서는 거울 방식으로 유리를 그립니다. 아이폰에서 열어도 굴절이 보이는 이유입니다. 전체 구현은 저장소의 <code>js/glass.js</code>에 있습니다.</p>
   </aside>
 </article>
 
@@ -475,10 +519,10 @@
   </header>
 
   <p>결과의 유리를 끌었다 놓아 보세요. 굴절은 6단계 그대로이고, 움직임 코드만 더했습니다.</p>
-  <div class="pg" data-html="f-filter-disp-html f-glass-html" data-css="f-bg-css f-s3-css f-refract-css f-drag-css" data-js="f-glass-js f-map-js f-apply-js f-light-js f-drag-js" data-height="320" data-title="움직임 결과" data-tab="css"></div>
+  <div class="pg" data-html="f-filter-tone-html f-page-html f-glass-html" data-css="f-drag-css f-refract-tone-css f-s2-css f-page-css" data-js="f-glass-js f-map-js f-apply-js f-drag-js" data-height="340" data-title="움직임 결과" data-tab="css"></div>
 
   <h2 id="web-motion-spring">튕기는 곡선</h2>
-  <p><code>cubic-bezier(0.34, 1.56, 0.64, 1)</code>의 두 번째 값 1.56이 1을 넘기 때문에, 움직임이 목표를 약 10% 지나쳤다가 돌아옵니다. 실험실의 <a href="../lab.html#motion">스프링 곡선</a>에서 이 값을 바꾸며 차이를 볼 수 있습니다.</p>
+  <p><code>cubic-bezier(0.34, 1.56, 0.64, 1)</code>의 두 번째 값 1.56이 1을 넘기 때문에, 움직임이 목표를 약 10% 지나쳤다가 돌아옵니다. 원리 페이지의 <a href="../lab.html#motion">스프링 곡선</a>에서 이 값을 바꾸며 차이를 볼 수 있습니다.</p>
 
   <h2 id="web-motion-rules">끄는 동안과 놓은 뒤를 나누기</h2>
   <dl class="defs">
@@ -503,15 +547,16 @@
       .glass.is-refractive {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
-        background-color: rgb(28 28 30 / .96);
+        background-color: #f2f2f7;
       }
     }
 
-    /* 대비 높이기: 색조를 진하게, 테두리를 또렷하게 */
+    /* 대비 높이기: 막을 짙게, 테두리를 또렷하게 */
     @media (prefers-contrast: more) {
-      .glass {
-        background-color: rgb(0 0 0 / .6);
-        box-shadow: inset 0 0 0 1.5px #fff;
+      .glass,
+      .glass.is-refractive {
+        background-color: rgb(255 255 255 / .9);
+        box-shadow: 0 0 0 1.5px #000;
       }
     }
 
@@ -527,7 +572,7 @@
   <h2 id="web-a11y-check">함께 확인할 것</h2>
   <ul class="checks">
     <li>유리 위 글자와 유리 아래 배경의 대비가 가장 나쁜 위치에서도 4.5:1 이상인지 확인합니다. 배경이 사진이라면 밝은 부분과 어두운 부분 위에서 각각 봅니다.</li>
-    <li>키보드로 유리 컨트롤에 갔을 때 <code>:focus-visible</code> 테두리가 보여야 합니다. 테두리 링과 겹쳐 묻히지 않게 바깥으로 띄웁니다.</li>
+    <li>키보드로 유리 컨트롤에 갔을 때 <code>:focus-visible</code> 테두리가 보여야 합니다. 유리의 테두리와 겹쳐 묻히지 않게 바깥으로 띄웁니다.</li>
     <li>끌어서만 할 수 있는 동작이라면 화살표 키 같은 대체 방법을 함께 둡니다.</li>
   </ul>
 </article>
@@ -541,8 +586,8 @@
   <ul class="checks">
     <li><b>움직임은 <code>transform</code>과 <code>opacity</code>로만.</b> 레이아웃과 페인트를 건너뛰고 합성 단계만 거칩니다. <code>width</code>나 <code>top</code>을 움직이면 매 프레임 레이아웃이 다시 계산됩니다.</li>
     <li><b>크기 애니메이션은 피하기.</b> 크기가 바뀌면 변위 맵을 다시 그려야 합니다(요소 넓이 × 높이만큼 계산). 커졌다 작아지는 효과는 <code>transform: scale()</code>로 만드세요.</li>
-    <li><b>움직이는 배경 위 유리는 적게.</b> 영상이나 애니메이션 위의 유리는 매 프레임 다시 계산됩니다. 실험실의 <a href="../lab.html#performance">성능 측정</a>에서 개수에 따른 프레임 변화를 볼 수 있습니다.</li>
-    <li><b>같은 크기의 맵은 재사용.</b> 크기·반경·베젤이 같은 유리는 같은 맵을 써도 됩니다. 실험실 엔진은 맵을 캐시합니다.</li>
+    <li><b>움직이는 배경 위 유리는 적게.</b> 영상이나 애니메이션 위의 유리는 매 프레임 다시 계산됩니다. 원리 페이지의 <a href="../lab.html#performance">성능 측정</a>에서 개수에 따른 프레임 변화를 볼 수 있습니다.</li>
+    <li><b>같은 크기의 맵은 재사용.</b> 크기·반경·베젤이 같은 유리는 같은 맵을 써도 됩니다. 이 사이트의 엔진은 맵을 캐시합니다.</li>
     <li><b><code>will-change</code>는 움직이는 동안만.</b> 미리 켜 두면 화면 밖 요소까지 GPU 메모리를 잡아 둡니다.</li>
   </ul>
 </article>
@@ -551,12 +596,12 @@
   <header class="chapter__head">
     <p class="crumb">HTML · CSS <span>›</span> 마무리</p>
     <h1>전체 코드</h1>
-    <p class="lead">6단계까지의 굴절, 움직임, 접근성을 모두 합친 파일입니다. 복사해 <code>.html</code> 파일로 저장하면 바로 열립니다.</p>
+    <p class="lead">6단계까지의 유리와 움직임, 접근성을 모두 합친 파일입니다. 복사해 <code>.html</code> 파일로 저장하면 바로 열립니다.</p>
   </header>
-  <div class="src-compose" data-file="liquid-glass.html" data-html="f-filter-disp-html f-glass-html" data-css="f-bg-css f-s3-css f-refract-css f-drag-css f-a11y-css" data-js="f-glass-js f-map-js f-apply-js f-light-js f-drag-js"></div>
+  <div class="src-compose" data-file="liquid-glass.html" data-html="f-filter-tone-html f-page-html f-glass-html" data-css="f-s2-css f-refract-tone-css f-drag-css f-a11y-css f-page-css" data-js="f-glass-js f-map-js f-apply-js f-drag-js"></div>
   <aside class="callout callout--tip">
     <p class="callout__title">다음 단계</p>
-    <p>실험실의 <a href="../lab.html#build">직접 만들기</a>에서 굴절, 베젤, 색조, 하이라이트를 눈으로 맞춘 뒤 같은 형식의 코드를 복사할 수 있습니다.</p>
+    <p>원리 페이지의 <a href="../lab.html#build">직접 만들기</a>에서 모양과 면, 굴절을 눈으로 맞춘 뒤 같은 형식의 코드를 복사할 수 있습니다. 탭 막대와 메뉴까지 갖춘 것은 <a href="../components.html">컴포넌트</a>에 있습니다.</p>
   </aside>
 </article>
 
@@ -587,7 +632,7 @@
       <div class="xp__bar"><span class="xp__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>미리보기</span><span class="xp__note">웹으로 흉내 낸 모습</span></div>
       <div class="xp__canvas">
         <img class="xp__bg" src="../assets/photo-seattle-dusk.jpg" alt="">
-        <span class="sx sx--title" data-sx="refraction:64;bezel:20;blur:2;dispersion:.3">Hello, World!</span>
+        <span class="sx sx--title" data-sx="refraction:64;bezel:20;blur:2">Hello, World!</span>
       </div>
     </div>
     <script type="text/plain" class="src" data-lang="swift" data-file="ContentView.swift">
@@ -724,7 +769,7 @@
       <div class="xp__bar"><span class="xp__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>미리보기</span><span class="xp__note">웹으로 흉내 낸 모습</span></div>
       <div class="xp__canvas">
         <img class="xp__bg" src="../assets/illust-silhouette-star.jpg" alt="">
-        <span class="sx sx--title" data-sx="refraction:64;bezel:20;blur:2;dispersion:.3">Hello, World!</span>
+        <span class="sx sx--title" data-sx="refraction:64;bezel:20;blur:2">Hello, World!</span>
       </div>
     </div>
     <script type="text/plain" class="src" data-lang="swift">
@@ -744,11 +789,11 @@
       <div class="xp__canvas xp__canvas--split2">
         <img class="xp__bg" src="../assets/art-great-wave.jpg" alt="">
         <figure class="order-cell">
-          <span class="order-frame"><span class="sx sx--label" data-sx="refraction:46;bezel:16;blur:2;dispersion:.3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="currentColor"/></svg>즐겨찾기</span></span>
+          <span class="order-frame"><span class="sx sx--label" data-sx="refraction:46;bezel:16;blur:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="currentColor"/></svg>즐겨찾기</span></span>
           <figcaption><b class="ok">올바른 순서</b> 여백까지 유리</figcaption>
         </figure>
         <figure class="order-cell">
-          <span class="order-frame order-frame--loose"><span class="sx sx--label sx--tight" data-sx="refraction:30;bezel:12;blur:2;dispersion:.3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="currentColor"/></svg>즐겨찾기</span></span>
+          <span class="order-frame order-frame--loose"><span class="sx sx--label sx--tight" data-sx="refraction:30;bezel:12;blur:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="currentColor"/></svg>즐겨찾기</span></span>
           <figcaption><b class="bad">잘못된 순서</b> 여백이 유리 밖에</figcaption>
         </figure>
       </div>
@@ -771,7 +816,7 @@
   </div>
   <aside class="callout callout--web">
     <p class="callout__title">웹에서는</p>
-    <p>이 수정자 하나가 웹 트랙의 1~6단계 전부입니다. 흐림, 테두리, 반사광, 굴절을 시스템이 그리고, 빛의 방향과 주변 색에도 알아서 반응합니다.</p>
+    <p>이 수정자 하나가 웹 트랙의 1~6단계 전부입니다. 흐림, 테두리, 밝기 곡선, 굴절을 시스템이 그리고, 빛의 방향과 주변 색에도 알아서 반응합니다.</p>
   </aside>
 </article>
 
@@ -800,10 +845,10 @@
       <div class="xp__bar"><span class="xp__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>미리보기</span><span class="xp__note">interactive는 눌러 보세요</span></div>
       <div class="xp__canvas xp__canvas--grid">
         <img class="xp__bg" src="../assets/illust-poster.jpg" alt="">
-        <div class="vcell"><span class="sx sx--chip" data-sx="refraction:46;bezel:16;blur:2;dispersion:.3">regular</span><code>.regular</code></div>
-        <div class="vcell"><span class="sx sx--chip sx--clear" data-sx="refraction:56;bezel:18;blur:0;dispersion:.4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H7v9z" fill="currentColor"/></svg>clear</span><code>.clear</code></div>
-        <div class="vcell"><span class="sx sx--chip sx--tint" data-sx="refraction:46;bezel:16;blur:3;dispersion:.3">tint</span><code>.regular.tint(.orange)</code></div>
-        <div class="vcell"><button class="sx sx--chip sx--interactive" type="button" data-sx="refraction:46;bezel:16;blur:2;dispersion:.3">interactive</button><code>.regular.interactive()</code></div>
+        <div class="vcell"><span class="sx sx--chip" data-sx="refraction:46;bezel:16;blur:2">regular</span><code>.regular</code></div>
+        <div class="vcell"><span class="sx sx--chip sx--clear" data-sx="refraction:56;bezel:18;blur:0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H7v9z" fill="currentColor"/></svg>clear</span><code>.clear</code></div>
+        <div class="vcell"><span class="sx sx--chip sx--tint" data-sx="refraction:46;bezel:16;blur:3">tint</span><code>.regular.tint(.orange)</code></div>
+        <div class="vcell"><button class="sx sx--chip sx--interactive" type="button" data-sx="refraction:46;bezel:16;blur:2">interactive</button><code>.regular.interactive()</code></div>
       </div>
     </div>
     <script type="text/plain" class="src" data-lang="swift">
@@ -860,9 +905,9 @@
       <div class="xp__bar"><span class="xp__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>미리보기</span><span class="xp__note">웹으로 흉내 낸 모습</span></div>
       <div class="xp__canvas xp__canvas--row">
         <img class="xp__bg" src="../assets/photo-bigsur.jpg" alt="">
-        <span class="sx sx--shape-capsule" data-sx="refraction:46;bezel:16;blur:2;dispersion:.3">캡슐</span>
-        <span class="sx sx--shape-rect" data-sx="refraction:56;bezel:18;blur:2;dispersion:.3">카드</span>
-        <span class="sx sx--shape-circle" data-sx="refraction:50;bezel:18;blur:2;dispersion:.3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" fill="currentColor"/></svg></span>
+        <span class="sx sx--shape-capsule" data-sx="refraction:46;bezel:16;blur:2">캡슐</span>
+        <span class="sx sx--shape-rect" data-sx="refraction:56;bezel:18;blur:2">카드</span>
+        <span class="sx sx--shape-circle" data-sx="refraction:50;bezel:18;blur:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" fill="currentColor"/></svg></span>
       </div>
     </div>
     <script type="text/plain" class="src" data-lang="swift">
@@ -899,8 +944,8 @@
       <div class="xp__bar"><span class="xp__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>미리보기</span><span class="xp__note">눌러 보세요</span></div>
       <div class="xp__canvas xp__canvas--row">
         <img class="xp__bg" src="../assets/illust-underwater.jpg" alt="">
-        <button class="sx sx-btn" type="button" data-sx="refraction:46;bezel:16;blur:2;dispersion:.3">취소</button>
-        <button class="sx sx-btn sx-btn--prominent" type="button" data-sx="refraction:46;bezel:16;blur:3;dispersion:.2">저장</button>
+        <button class="sx sx-btn" type="button" data-sx="refraction:46;bezel:16;blur:2">취소</button>
+        <button class="sx sx-btn sx-btn--prominent" type="button" data-sx="refraction:46;bezel:16;blur:3">저장</button>
       </div>
     </div>
     <script type="text/plain" class="src" data-lang="swift">
@@ -1122,27 +1167,8 @@
 
   <div class="example">
     <div class="xp" data-xp="tabbar">
-      <div class="xp__bar"><span class="xp__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>미리보기</span><span class="xp__note">사진을 아래로 스크롤해 보세요</span></div>
-      <div class="xp__canvas xp__canvas--phone">
-        <div class="mphone">
-          <div class="mphone__screen" id="mphone-screen">
-            <div class="mphone__scroll" id="mphone-scroll" tabindex="0" aria-label="사진 보관함 스크롤 영역">
-              <p class="mphone__title">보관함</p>
-              <div class="mphone__grid" id="mphone-grid"></div>
-            </div>
-            <div class="mphone__accessory sx" data-sx="refraction:40;bezel:14;blur:3;dispersion:.3">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg>
-              <span class="mphone__song">Glass Waves</span>
-              <svg class="mphone__play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-            </div>
-            <div class="mphone__tabbar sx" data-sx="refraction:50;bezel:16;blur:3;dispersion:.3">
-              <span class="mtab is-on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor"/><rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor"/><rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor"/></svg><span>보관함</span></span>
-              <span class="mtab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" fill="currentColor"/></svg><span>추억</span></span>
-            </div>
-            <span class="mphone__search sx" data-sx="refraction:46;bezel:16;blur:3;dispersion:.3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
-          </div>
-        </div>
-      </div>
+      <div class="xp__bar"><span class="xp__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>미리보기</span><span class="xp__note">화면을 아래로 넘겨 보세요</span></div>
+      <div class="xp__canvas xp__canvas--phone"><div class="gphone" id="guide-phone" data-kit></div></div>
     </div>
     <script type="text/plain" class="src" data-lang="swift" data-file="RootView.swift">
       struct RootView: View {
@@ -1150,20 +1176,26 @@
 
           var body: some View {
               TabView {
-                  Tab("보관함", systemImage: "photo.on.rectangle") {
+                  Tab("Home", systemImage: "house.fill") {
+                      HomeView()
+                  }
+                  Tab("New", systemImage: "square.grid.2x2.fill") {
+                      NewView()
+                  }
+                  Tab("Radio", systemImage: "dot.radiowaves.left.and.right") {
+                      RadioView()
+                  }
+                  Tab("Library", systemImage: "music.note.list") {
                       LibraryView()
                   }
-                  Tab("추억", systemImage: "heart.text.square") {
-                      MemoriesView()
-                  }
-                  Tab(role: .search) {                 // 검색 탭은 오른쪽 끝에 따로 놓입니다
+                  Tab(role: .search) {                 // 검색 탭: 작아져도 오른쪽에 남습니다
                       SearchResultsView(query: query)
                   }
               }
               .searchable(text: $query)
               .tabBarMinimizeBehavior(.onScrollDown)    // 아래로 스크롤하면 작아집니다
               .tabViewBottomAccessory {
-                  NowPlayingBar()                       // 탭 바 위의 보조 막대
+                  MiniPlayer()                          // 탭 바 위의 보조 막대
               }
           }
       }
@@ -1171,28 +1203,34 @@
   </div>
 
   <h2 id="swift-tabbar-minimize">작아지는 탭 바</h2>
-  <p><code>tabBarMinimizeBehavior(_:)</code>에는 <code>.automatic</code>, <code>.never</code>, <code>.onScrollDown</code>, <code>.onScrollUp</code>을 넘길 수 있습니다. 작아진 탭 바는 반대 방향으로 스크롤하면 다시 펼쳐집니다.</p>
+  <p><code>tabBarMinimizeBehavior(_:)</code>에는 <code>.automatic</code>, <code>.never</code>, <code>.onScrollDown</code>, <code>.onScrollUp</code>을 넘길 수 있습니다. 작아진 탭 바는 반대 방향으로 스크롤하면 다시 펼쳐집니다. 미리보기의 앱은 음악 앱처럼 검색까지 한 막대에 담았다가, 작아질 때 지금 탭과 검색만 양쪽 끝에 남깁니다.</p>
 
   <h2 id="swift-tabbar-accessory">보조 막대의 두 가지 자리</h2>
   <p>iPhone에서 보조 막대는 탭 바가 보통 크기일 때 그 위에 놓이고, 탭 바가 작아지면 탭 바와 같은 줄로 들어갑니다. 환경 값 <code>tabViewBottomAccessoryPlacement</code>로 지금 자리를 알 수 있습니다. 값은 옵셔널이고 <code>.expanded</code>와 <code>.inline</code> 중 하나입니다.</p>
-  <script type="text/plain" class="src" data-lang="swift" data-file="NowPlayingBar.swift">
-    struct NowPlayingBar: View {
+  <script type="text/plain" class="src" data-lang="swift" data-file="MiniPlayer.swift">
+    struct MiniPlayer: View {
         @Environment(\.tabViewBottomAccessoryPlacement) private var placement
 
         var body: some View {
-            HStack(spacing: 12) {
-                Image(systemName: "music.note")
-                // 한 줄에 들어갈 때(.inline)는 제목을 숨깁니다
-                if placement == .expanded {
-                    Text("Glass Waves")
-                        .lineLimit(1)
-                }
+            HStack(spacing: 9) {
+                Image("preludes")
+                    .resizable()
+                    .frame(width: 30, height: 30)
+                    .clipShape(.rect(cornerRadius: 7))
+                Text("Raindrop")
+                    .lineLimit(1)
                 Spacer()
                 Button("재생", systemImage: "play.fill") {
                     // 재생 동작
                 }
-                .labelStyle(.iconOnly)
+                // 탭 바와 한 줄에 들어갈 때(.inline)는 다음 곡 단추를 숨깁니다
+                if placement == .expanded {
+                    Button("다음 곡", systemImage: "forward.fill") {
+                        // 다음 곡으로
+                    }
+                }
             }
+            .labelStyle(.iconOnly)
             .padding(.horizontal, 16)
         }
     }
@@ -1214,9 +1252,9 @@
     <div class="xp" data-xp="toolbar">
       <div class="xp__bar"><span class="xp__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>미리보기</span><span class="xp__note">두 옵션을 켜고 꺼 보세요</span></div>
       <div class="xp__canvas xp__canvas--toolbar">
-        <img class="xp__bg" src="../assets/photo-chicago.jpg" alt="">
+        <img class="xp__bg" src="../assets/photo-sf-dusk.jpg" alt="">
         <div class="mtoolbar" id="mtoolbar">
-          <span class="mtool mtool--circle sx" data-sx="refraction:40;bezel:14;blur:3;dispersion:.3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="mtool mtool--circle sx" data-sx="refraction:40;bezel:14;blur:3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="mtool mtool--status"><i aria-hidden="true"></i>빌드 성공</span>
           <span class="mtool-group">
             <span class="mtool mtool--item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 7.5L12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -1273,9 +1311,9 @@
         <div class="mscroll" id="mscroll" tabindex="0" aria-label="스크롤 영역"></div>
         <div class="mscroll__edge" id="mscroll-edge" data-style="soft"></div>
         <div class="mscroll__bar">
-          <span class="mtool mtool--circle sx" data-sx="refraction:40;bezel:14;blur:3;dispersion:.3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="mtool mtool--circle sx" data-sx="refraction:40;bezel:14;blur:3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <b>보관함</b>
-          <span class="mtool mtool--circle sx" data-sx="refraction:40;bezel:14;blur:3;dispersion:.3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/></svg></span>
+          <span class="mtool mtool--circle sx" data-sx="refraction:40;bezel:14;blur:3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/></svg></span>
         </div>
       </div>
       <div class="xp__controls">
@@ -1320,7 +1358,7 @@
       <div class="xp__canvas xp__canvas--split" id="msplit">
         <div class="msplit__under" aria-hidden="true"><img src="../assets/art-paris-rainy-day.jpg" alt=""></div>
         <div class="msplit__detail"><img src="../assets/art-paris-rainy-day.jpg" alt=""></div>
-        <div class="msplit__sidebar sx" data-sx="refraction:50;bezel:18;blur:6;dispersion:.25">
+        <div class="msplit__sidebar sx" data-sx="refraction:50;bezel:18;blur:6">
           <b>사이드바</b>
           <span class="is-on">모든 사진</span>
           <span>즐겨찾기</span>
@@ -1474,7 +1512,7 @@
       <div class="xp__bar"><span class="xp__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>미리보기</span><span class="xp__note">설정을 켜 보세요</span></div>
       <div class="xp__canvas xp__canvas--row" id="a11y-canvas">
         <img class="xp__bg" src="../assets/illust-lineup.jpg" alt="">
-        <span class="sx sx--badge" data-sx="refraction:46;bezel:16;blur:2;dispersion:.3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4.2L4.3 16a.8.8 0 0 0 .7 1.2h14a.8.8 0 0 0 .7-1.2L18 13.2V9a6 6 0 0 0-6-6zM9.5 19a2.5 2.5 0 0 0 5 0z" fill="currentColor"/></svg>새 소식 3개</span>
+        <span class="sx sx--badge" data-sx="refraction:46;bezel:16;blur:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4.2L4.3 16a.8.8 0 0 0 .7 1.2h14a.8.8 0 0 0 .7-1.2L18 13.2V9a6 6 0 0 0-6-6zM9.5 19a2.5 2.5 0 0 0 5 0z" fill="currentColor"/></svg>새 소식 3개</span>
       </div>
       <div class="xp__controls">
         <label class="switch-row"><button class="switch" type="button" role="switch" aria-checked="false" data-a11y="transparency"><span></span></button>투명도 줄이기</label>
@@ -1581,7 +1619,7 @@
 <footer class="content__foot">
   <p>Liquid Glass 가이드 · <a href="../">Liquid Glass Lab</a>의 일부입니다. SwiftUI·UIKit API는 Apple Developer 문서를 기준으로 썼습니다.</p>
   <p>Apple, iPhone, SwiftUI, Liquid Glass는 Apple Inc.의 상표이며 이 가이드는 Apple과 관련이 없습니다. 미리보기의 일러스트 저작권은 각 저작권자에게 있습니다. 【推しの子】 © 赤坂アカ×横槍メンゴ／集英社・【推しの子】製作委員会.</p>
-  <p>도시와 풍경 사진은 Carol M. Highsmith Archive, Library of Congress의 퍼블릭 도메인 자료입니다. 호쿠사이, 카유보트, 모네, 반 고흐, 툴루즈로트레크의 작품 이미지는 Art Institute of Chicago가 CC0으로 공개한 자료입니다.</p>
+  <p>도시와 풍경 사진은 Carol M. Highsmith Archive, Library of Congress의 퍼블릭 도메인 자료입니다. 호쿠사이, 카유보트, 모네, 반 고흐, 툴루즈로트레크의 작품 이미지는 Art Institute of Chicago가 CC0으로 공개한 자료입니다. 앨범 커버는 이 사이트를 위해 새로 디자인했고, 음악의 출처는 <a href="../">개요</a> 아래쪽에 적었습니다.</p>
 </footer>
 </main>
 
@@ -1597,135 +1635,166 @@
 <!-- ================================================================
      예제 코드 조각: 실행 예제(.pg)와 전체 코드가 이 조각들을 이어 붙여 씁니다
      ================================================================ -->
-<script type="text/plain" id="f-glass-html">
-  <div class="glass">Liquid Glass</div>
+<script type="text/plain" id="f-page-html">
+  <!-- 유리 뒤의 화면: 앨범 목록. 사진은 가지고 있는 파일로 바꾸세요 -->
+  <main>
+    <h1>Recently Played</h1>
+    <div class="albums">
+      <p><img src="hebrides.jpg" alt="">The Hebrides</p>
+      <p><img src="figaro.jpg" alt="">Figaro</p>
+      <p><img src="goldberg.jpg" alt="">Goldberg Variations</p>
+      <p><img src="peergynt.jpg" alt="">Peer Gynt</p>
+      <p><img src="impromptu.jpg" alt="">Impromptus</p>
+      <p><img src="american.jpg" alt="">American Quartet</p>
+      <p><img src="nocturnes.jpg" alt="">Nocturnes</p>
+      <p><img src="wtc.jpg" alt="">Well-Tempered Clavier</p>
+      <p><img src="valses.jpg" alt="">Valses</p>
+      <p><img src="mavlast.jpg" alt="">Má vlast</p>
+      <p><img src="strings.jpg" alt="">Strings</p>
+      <p><img src="ballet.jpg" alt="">Ballet</p>
+    </div>
+  </main>
 </script>
 
-<script type="text/plain" id="f-bg-css">
-  /* 데모 배경: 사진 한 장. 굴절은 직선이 많은 도시 사진에서 잘 보입니다.
-     photo-chicago.jpg 대신 가지고 있는 사진 아무거나 써도 됩니다. */
+<script type="text/plain" id="f-glass-html">
+  <!-- 유리: 목록 위에 떠 있는 미니 플레이어 -->
+  <div class="glass">
+    <img src="preludes.jpg" alt="">
+    <span>Raindrop</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.2v13.6a1 1 0 0 0 1.5.86l11.6-6.8a1 1 0 0 0 0-1.72L8.5 4.34A1 1 0 0 0 7 5.2z"/></svg>
+  </div>
+</script>
+
+<script type="text/plain" id="f-theme-html">
+  <button class="theme" type="button">화면 바꾸기</button>
+</script>
+
+<script type="text/plain" id="f-page-css">
+  /* 유리 뒤의 화면 */
   body {
     margin: 0;
-    min-height: 100vh;
+    padding: 48px 20px 120px;
+    background: #fff;
+    color: #000;
+    font: 14px/1.4 system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  }
+  main { max-width: 620px; margin: 0 auto; }
+  h1 { margin: 0 0 14px; font-size: 24px; }
+  .albums {
     display: grid;
-    place-items: center;
-    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
-    background: #5d7ea6 url("photo-chicago.jpg") center 62% / cover no-repeat;
+    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+    gap: 18px 14px;
+  }
+  .albums p { margin: 0; }
+  .albums img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    background: #d1d1d6; /* 사진이 없을 때 */
   }
 </script>
 
 <script type="text/plain" id="f-s1-css">
   /* 유리 */
   .glass {
-    width: min(300px, 80vw);
-    height: 170px;
-    display: grid;
-    place-items: center;
-    border-radius: 40px;
-    color: #fff;
-    font-size: 22px;
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    translate: -50%;
+    box-sizing: border-box;
+    width: min(360px, 100vw - 40px);
+    height: 64px;
+    padding: 0 20px 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-radius: 32px;
+    color: #000;
+    font-size: 17px;
     font-weight: 600;
     /* 뒤의 화면을 흐리고 채도를 올립니다 */
-    -webkit-backdrop-filter: blur(14px) saturate(180%);
-    backdrop-filter: blur(14px) saturate(180%);
-    /* 아주 옅은 흰색 막 */
-    background-color: rgb(255 255 255 / .08);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
+    /* 반쯤 비치는 흰 막 */
+    background-color: rgb(255 255 255 / .5);
   }
+  .glass img { width: 40px; height: 40px; border-radius: 9px; background: #8e8e93; }
+  .glass span { flex: 1; }
+  .glass svg { width: 28px; height: 28px; fill: currentColor; }
 </script>
 
 <script type="text/plain" id="f-s2-css">
   /* 유리 */
   .glass {
-    position: relative;
-    isolation: isolate;
-    width: min(300px, 80vw);
-    height: 170px;
-    display: grid;
-    place-items: center;
-    border-radius: 40px;
-    color: #fff;
-    font-size: 22px;
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    translate: -50%;
+    box-sizing: border-box;
+    width: min(360px, 100vw - 40px);
+    height: 64px;
+    padding: 0 20px 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-radius: 32px;
+    color: #000;
+    font-size: 17px;
     font-weight: 600;
-    -webkit-backdrop-filter: blur(14px) saturate(180%);
-    backdrop-filter: blur(14px) saturate(180%);
-    background-color: rgb(255 255 255 / .08);
-    /* 새로 추가: 위쪽 하이라이트, 아래쪽 옅은 반사, 바깥 그림자 */
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
+    background-color: rgb(255 255 255 / .5);
+    /* 새로 추가: 머리카락 굵기의 선과 옅은 그림자 */
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / .55),
-      inset 0 -1px 0 rgb(255 255 255 / .15),
-      0 12px 32px rgb(0 0 0 / .25);
+      0 0 0 .5px rgb(0 0 0 / .15),
+      0 6px 20px rgb(0 0 0 / .08);
   }
+  .glass img { width: 40px; height: 40px; border-radius: 9px; background: #8e8e93; }
+  .glass span { flex: 1; }
+  .glass svg { width: 28px; height: 28px; fill: currentColor; }
 
-  /* 새로 추가: 빛이 맺히는 테두리 링 */
+  /* 새로 추가: 위아래 가장자리에만 맺히는 빛 */
   .glass::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 1px; /* 링 두께 */
-    background: conic-gradient(from -45deg,
-      rgb(255 255 255 / .9), rgb(255 255 255 / .15) 14%, rgb(255 255 255 / .05) 32%,
-      rgb(255 255 255 / .5) 50%, rgb(255 255 255 / .05) 68%, rgb(255 255 255 / .15) 86%,
-      rgb(255 255 255 / .9));
-    /* 안쪽을 지우고 padding 영역만 남깁니다 */
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    box-shadow:
+      inset 0 .6px .4px rgb(255 255 255 / .85),
+      inset 0 -.6px .4px rgb(255 255 255 / .85);
     pointer-events: none;
   }
 </script>
 
 <script type="text/plain" id="f-s3-css">
-  /* 유리 */
-  .glass {
-    position: relative;
-    isolation: isolate;
-    width: min(300px, 80vw);
-    height: 170px;
-    display: grid;
-    place-items: center;
-    border-radius: 40px;
+  /* 새로 추가: 짙은 화면에서는 흰 글자와 어두운 막 */
+  .is-dark { background: #0086ad; color: #fff; }
+  .is-dark .glass {
     color: #fff;
-    font-size: 22px;
-    font-weight: 600;
-    -webkit-backdrop-filter: blur(14px) saturate(180%);
-    backdrop-filter: blur(14px) saturate(180%);
-    background-color: rgb(255 255 255 / .08);
-    /* 새로 추가: 포인터 위치의 하이라이트 */
-    background-image: radial-gradient(180px circle at var(--lx, 30%) var(--ly, 0%),
-      rgb(255 255 255 / .25), transparent 70%);
+    background-color: rgb(0 40 56 / .34);
+  }
+  .is-dark .glass::after {
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / .55),
-      inset 0 -1px 0 rgb(255 255 255 / .15),
-      0 12px 32px rgb(0 0 0 / .25);
+      inset 0 .6px .4px rgb(255 255 255 / .5),
+      inset 0 -.6px .4px rgb(255 255 255 / .35);
   }
 
-  /* 새로 추가: 프레넬. 위가 밝고 아래로 갈수록 사라지는 반사 */
-  .glass::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: linear-gradient(to bottom, rgb(255 255 255 / .28), rgb(255 255 255 / 0) 55%);
-    pointer-events: none;
-  }
-
-  /* 테두리 링: 시작 각도를 --angle로 바꿀 수 있게 */
-  .glass::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: conic-gradient(from var(--angle, -45deg),
-      rgb(255 255 255 / .9), rgb(255 255 255 / .15) 14%, rgb(255 255 255 / .05) 32%,
-      rgb(255 255 255 / .5) 50%, rgb(255 255 255 / .05) 68%, rgb(255 255 255 / .15) 86%,
-      rgb(255 255 255 / .9));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    pointer-events: none;
+  .theme {
+    position: fixed;
+    right: 16px;
+    top: 52px;
+    z-index: 1;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: #1c1c1e;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
   }
 </script>
 
@@ -1736,21 +1805,23 @@
   }
 </script>
 
+<script type="text/plain" id="f-refract-tone-css">
+  /* Chromium: 굴절 필터로 바꿔 끼웁니다 (지원할 때만 JS가 클래스를 붙임).
+     밝기는 필터가 정하므로 흰 막은 걷어 냅니다 */
+  .glass.is-refractive {
+    backdrop-filter: url(#liquid-glass);
+    background-color: transparent;
+  }
+</script>
+
 <script type="text/plain" id="f-glass-js">
   const glass = document.querySelector('.glass');
 </script>
 
-<script type="text/plain" id="f-light-js">
-  // 포인터를 따라 하이라이트와 테두리 링의 각도를 바꿉니다
-  addEventListener('pointermove', (e) => {
-    const r = glass.getBoundingClientRect();
-    const x = e.clientX - r.left;
-    const y = e.clientY - r.top;
-    glass.style.setProperty('--lx', x + 'px');
-    glass.style.setProperty('--ly', y + 'px');
-    // 위쪽이 0도, 시계 방향으로 커지는 각도
-    const angle = Math.atan2(x - r.width / 2, -(y - r.height / 2)) * 180 / Math.PI;
-    glass.style.setProperty('--angle', angle + 'deg');
+<script type="text/plain" id="f-theme-js">
+  // 화면이 바뀌면 유리도 그 화면에 맞는 것으로 바꿉니다
+  document.querySelector('.theme').addEventListener('click', () => {
+    document.body.classList.toggle('is-dark');
   });
 </script>
 
@@ -1805,10 +1876,10 @@
 
 <script type="text/plain" id="f-map-html">
   <figure class="map-view">
-    <img id="map" width="300" height="170" alt="변위 맵">
+    <img id="map" width="360" height="64" alt="변위 맵">
     <figcaption>
-      <label>베젤 폭 <input id="bezel" type="range" min="4" max="80" value="28"></label>
-      <output id="bezel-value">28px</output>
+      <label>베젤 폭 <input id="bezel" type="range" min="4" max="32" value="16"></label>
+      <output id="bezel-value">16px</output>
     </figcaption>
   </figure>
 </script>
@@ -1819,27 +1890,32 @@
     min-height: 100vh;
     display: grid;
     place-items: center;
-    background: #1c1c22;
-    color: #fff;
+    background: #f5f5f7;
+    color: #1d1d1f;
     font-family: system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
   }
   .map-view {
     margin: 0;
     display: grid;
     justify-items: center;
-    gap: 16px;
+    gap: 20px;
   }
-  /* 맵을 유리와 같은 모양으로 잘라 보여 줍니다 */
+  /* 맵을 유리와 같은 모양으로 잘라 크게 보여 줍니다 */
   #map {
-    width: min(300px, 80vw);
+    width: min(576px, 86vw);
     height: auto;
-    border-radius: 40px;
+    border-radius: 999px;
   }
   figcaption {
     display: flex;
     gap: 12px;
     align-items: center;
     font-size: 14px;
+  }
+  label {
+    display: flex;
+    gap: 10px;
+    align-items: center;
   }
   output {
     min-width: 3em;
@@ -1854,7 +1930,7 @@
   const bezelValue = document.getElementById('bezel-value');
 
   function draw() {
-    map.src = makeDisplacementMap(300, 170, 40, +bezel.value);
+    map.src = makeDisplacementMap(360, 64, 32, +bezel.value);
     bezelValue.textContent = bezel.value + 'px';
   }
   bezel.addEventListener('input', draw);
@@ -1865,31 +1941,32 @@
   <!-- 굴절 필터: 페이지에 한 번만 넣습니다 -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <filter id="liquid-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="0.5" result="blur"/>
-      <feImage id="glass-map" x="0" y="0" width="300" height="170" preserveAspectRatio="none" result="map"/>
-      <feDisplacementMap in="blur" in2="map" scale="90" xChannelSelector="R" yChannelSelector="G" result="refract"/>
-      <feColorMatrix in="refract" type="saturate" values="1.5"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.7" result="blur"/>
+      <feImage id="glass-map" x="0" y="0" width="360" height="64" preserveAspectRatio="none" result="map"/>
+      <feDisplacementMap in="blur" in2="map" scale="60" xChannelSelector="R" yChannelSelector="G" result="refract"/>
+      <feColorMatrix in="refract" type="saturate" values="1.3"/>
     </filter>
   </svg>
 </script>
 
-<script type="text/plain" id="f-filter-disp-html">
-  <!-- 굴절 필터 (색수차 포함): 페이지에 한 번만 넣습니다 -->
+<script type="text/plain" id="f-filter-tone-html">
+  <!-- 굴절 필터: 페이지에 한 번만 넣습니다 -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <filter id="liquid-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="0.5" result="blur"/>
-      <feImage id="glass-map" x="0" y="0" width="300" height="170" preserveAspectRatio="none" result="map"/>
-      <!-- 빨강은 약하게, 파랑은 세게 밉니다 -->
-      <feDisplacementMap in="blur" in2="map" scale="83.5" xChannelSelector="R" yChannelSelector="G" result="dr"/>
-      <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
-      <feDisplacementMap in="blur" in2="map" scale="90" xChannelSelector="R" yChannelSelector="G" result="dg"/>
-      <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"/>
-      <feDisplacementMap in="blur" in2="map" scale="96.5" xChannelSelector="R" yChannelSelector="G" result="db"/>
-      <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue"/>
-      <!-- 세 장을 겹쳐 원래 색으로 합칩니다 -->
-      <feBlend in="red" in2="green" mode="screen" result="rg"/>
-      <feBlend in="rg" in2="blue" mode="screen" result="refract"/>
-      <feColorMatrix in="refract" type="saturate" values="1.5"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.7" result="blur"/>
+      <feImage id="glass-map" x="0" y="0" width="360" height="64" preserveAspectRatio="none" result="map"/>
+      <feDisplacementMap in="blur" in2="map" scale="60" xChannelSelector="R" yChannelSelector="G" result="refract"/>
+      <!-- 넓게 번진 상을 만들어(가장자리도 불투명하게) 선명한 상과 섞습니다 -->
+      <feGaussianBlur in="refract" stdDeviation="18" result="wide"/>
+      <feComponentTransfer in="wide" result="soft"><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer>
+      <feComposite in="refract" in2="soft" operator="arithmetic" k1="-0.42" k2="0.55" k3="0.87" k4="0" result="mixed"/>
+      <!-- 밝기 표: 검은색은 0.475까지만, 흰색은 0.973까지 -->
+      <feComponentTransfer in="mixed" result="toned">
+        <feFuncR type="table" tableValues="0.475 0.53 0.59 0.64 0.69 0.78 0.88 0.95 0.973"/>
+        <feFuncG type="table" tableValues="0.475 0.53 0.59 0.64 0.69 0.78 0.88 0.95 0.973"/>
+        <feFuncB type="table" tableValues="0.475 0.53 0.59 0.64 0.69 0.78 0.88 0.95 0.973"/>
+      </feComponentTransfer>
+      <feColorMatrix in="toned" type="saturate" values="1.3"/>
     </filter>
   </svg>
 </script>
@@ -1907,7 +1984,7 @@
     const mapImage = document.getElementById('glass-map');
     mapImage.setAttribute('width', width);
     mapImage.setAttribute('height', height);
-    mapImage.setAttribute('href', makeDisplacementMap(width, height, radius, 28));
+    mapImage.setAttribute('href', makeDisplacementMap(width, height, radius, 16));
     glass.classList.add('is-refractive');
   }
 </script>
@@ -1923,6 +2000,7 @@
     /* 놓았을 때: 목표를 살짝 지나쳤다 돌아오는 스프링 곡선 */
     transition: transform .6s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
+  .glass img { pointer-events: none; } /* 그림만 따로 끌리지 않게 */
   .glass.is-dragging {
     cursor: grabbing;
     transform: translate(var(--x), var(--y)) scale(1.04);
@@ -1957,6 +2035,11 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="../js/glass.js"></script>
+<script src="../kit/icons.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/kit.js"></script>
+<script src="../kit/app.js"></script>
+<script src="../kit/phone.js"></script>
 <script src="guide.js"></script>
 </body>
 </html>
