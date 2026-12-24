@@ -46,7 +46,7 @@
       <div>
         <p class="hero__sub">리퀴드 글래스는 덧칠한 그림이 아닙니다. 뒤에 있는 화면을 가져와 밝기를 고르고, 가장자리에서 꺾고, 테두리에 빛 한 줄을 얹습니다. <strong>유리를 끌어 글자 위로 옮겨 보세요.</strong></p>
         <nav class="toc" aria-label="이 페이지의 내용">
-          <a href="#layers">구조</a><a href="#clarity-section">투명도</a><a href="#refraction">굴절</a><a href="#optics">광학</a><a href="#motion">인터랙션</a><a href="#build">직접 만들기</a><a href="#performance">성능</a><a href="#compare">비교</a><a href="#values">접근성</a>
+          <a href="#layers">구조</a><a href="#clarity-section">투명도</a><a href="#icon">아이콘</a><a href="#refraction">굴절</a><a href="#optics">광학</a><a href="#motion">인터랙션</a><a href="#build">직접 만들기</a><a href="#performance">성능</a><a href="#compare">비교</a><a href="#values">접근성</a>
         </nav>
       </div>
       <div class="hero__tools">
@@ -204,6 +204,73 @@
 <pre class="code" id="clarity-code" tabindex="0" aria-label="지금 유리의 값"><code></code></pre>
     </div>
   </div>
+</section>
+
+<!-- ============ 앱 아이콘을 겹겹이 ============ -->
+<section class="band band--white section" id="icon" aria-labelledby="icon-title">
+  <div class="wrap wrap--wide section-head">
+    <h2 class="headline" id="icon-title">아이콘도, <br>겹겹이.</h2>
+    <p class="copy">앱 아이콘은 이제 그림 한 장이 아니라 쌓아 올린 여러 장입니다. 빛과 그림자, 굴절은 시스템이 그때그때 입힙니다. 연습용 아이콘 하나를 <strong>벌리고, 돌리고, 한 겹씩 꺼 보세요.</strong><a class="fn-ref" href="#fn-9" aria-label="각주 9">9</a></p>
+  </div>
+
+  <div class="wrap wrap--wide icon3d">
+    <div class="icon3d__stage stage" id="icon-stage">
+      <img class="icon3d__poster" id="icon-poster" src="assets/icon-layers.webp" alt="배경, 물결, 큰 방울, 작은 방울 네 겹으로 벌어진 앱 아이콘" width="1400" height="700" loading="lazy" hidden>
+      <canvas class="icon3d__canvas icon-only-3d" id="icon-canvas" tabindex="0" role="img" aria-label="네 겹으로 벌어지는 앱 아이콘. 끌거나 화살표 키로 돌릴 수 있습니다."></canvas>
+      <div class="xlabels icon-only-3d" id="icon-labels" aria-hidden="true">
+        <span data-icon-label="base">배경</span><span class="is-left" data-icon-label="waves">물결</span><span class="is-left" data-icon-label="bead">큰 방울</span><span class="is-left" data-icon-label="drop">작은 방울</span>
+      </div>
+      <div class="icon3d__tools icon-only-3d">
+        <div class="control">
+          <div class="control__head"><label for="icon-explode">겹 벌리기</label><output class="control__val" for="icon-explode" id="icon-explode-val">75%</output></div>
+          <input class="range" type="range" id="icon-explode" min="0" max="100" value="75">
+        </div>
+      </div>
+    </div>
+    <div class="lab__bar icon-only-3d">
+      <div class="chips" role="group" aria-label="아이콘 모습">
+        <button class="chip" type="button" data-icon-look="default" aria-pressed="true">기본</button>
+        <button class="chip" type="button" data-icon-look="dark" aria-pressed="false">다크</button>
+        <button class="chip" type="button" data-icon-look="clear" aria-pressed="false">투명</button>
+        <button class="chip" type="button" data-icon-look="tinted" aria-pressed="false">색조</button>
+      </div>
+      <div class="chips" role="group" aria-label="유리 효과">
+        <button class="chip chip--toggle" type="button" id="icon-fx" aria-pressed="true">유리 효과</button>
+        <button class="chip chip--toggle" type="button" id="icon-bend" aria-pressed="true">굴절</button>
+      </div>
+    </div>
+  </div>
+
+  <ul class="wrap wrap--wide tiles" aria-label="아이콘의 겹 설명">
+    <li class="tile">
+      <div class="tile__head">
+        <h3 class="tile__title">배경</h3>
+        <button class="switch icon-only-3d" type="button" role="switch" aria-checked="true" data-icon-layer="base" aria-label="배경"><span class="switch__thumb"></span></button>
+      </div>
+      <p class="tile__copy">맨 밑에 까는 색입니다. 네모로 꽉 채워 두면 둥근 모서리는 시스템이 잘라 줍니다. 투명 모습에서는 이 판이 유리로 바뀌어 배경 화면이 비칩니다.</p>
+    </li>
+    <li class="tile">
+      <div class="tile__head">
+        <h3 class="tile__title">물결</h3>
+        <button class="switch icon-only-3d" type="button" role="switch" aria-checked="true" data-icon-layer="waves" aria-label="물결"><span class="switch__thumb"></span></button>
+      </div>
+      <p class="tile__copy">속이 찬 단순한 모양입니다. 그림자나 광택은 그려 넣지 않습니다. 위에 뜬 방울이 이 줄무늬를 휘게 하므로, 굴절이 여기서 드러납니다.</p>
+    </li>
+    <li class="tile">
+      <div class="tile__head">
+        <h3 class="tile__title">큰 방울</h3>
+        <button class="switch icon-only-3d" type="button" role="switch" aria-checked="true" data-icon-layer="bead" aria-label="큰 방울"><span class="switch__thumb"></span></button>
+      </div>
+      <p class="tile__copy">가운데는 평평하고 가장자리만 둥근 유리입니다. 굴절을 껐다 켜 보세요. 테두리 가까이에서 물결이 꺾이는 것은 iOS 27부터 고를 수 있는 효과입니다.</p>
+    </li>
+    <li class="tile">
+      <div class="tile__head">
+        <h3 class="tile__title">작은 방울</h3>
+        <button class="switch icon-only-3d" type="button" role="switch" aria-checked="true" data-icon-layer="drop" aria-label="작은 방울"><span class="switch__thumb"></span></button>
+      </div>
+      <p class="tile__copy">색을 입힌 유리입니다. 맨 앞에 떠서 큰 방울과 겹칩니다. 색조 모습에서는 모든 겹이 고른 색 하나의 밝고 어두운 단계로 바뀝니다.</p>
+    </li>
+  </ul>
 </section>
 
 <!-- ============ 굴절 ============ -->
@@ -731,6 +798,7 @@
       <li id="fn-6">배경 일러스트의 저작권은 각 저작권자에게 있습니다. 【推しの子】 © 赤坂アカ×横槍メンゴ／集英社・【推しの子】製作委員会.</li>
       <li id="fn-7">시카고와 빅서 사진은 Carol M. Highsmith Archive, Library of Congress의 퍼블릭 도메인 자료입니다. 그림과 포스터는 저작권이 끝난 작품입니다. 호쿠사이 「가나가와 앞바다의 높은 파도 아래」, 쇠라 「그랑드 자트 섬의 일요일 오후」, 쥘 셰레 「팔레 드 글라스」는 Art Institute of Chicago(CC0), 반 고흐 「별이 빛나는 밤」은 MoMA 소장품을 찍은 Google Arts &amp; Culture 사진(위키미디어 공용, 퍼블릭 도메인)입니다. 앨범 커버는 이 사이트를 위해 새로 디자인했습니다.</li>
       <li id="fn-8">투명도 슬라이더는 <a href="https://developer.apple.com/videos/play/wwdc2026/102/">WWDC26 Platforms State of the Union</a>에서 소개된 iOS 27의 설정을 본떴습니다. 가운데는 이 사이트가 잰 유리이고, 양 끝의 값은 눈으로 맞춘 근사입니다. 대비는 검은 글자 뒤에 검정이, 흰 글자 뒤에 흰색이 왔을 때를 셈한 값입니다.</li>
+      <li id="fn-9">겹을 나누는 방법과 기본·다크·투명·색조 모습, 굴절 설정은 Apple의 <a href="https://developer.apple.com/documentation/xcode/creating-your-app-icon-using-icon-composer">Icon Composer 문서</a>를 참고했습니다. 아이콘은 이 사이트를 위해 새로 그렸고, 유리는 three.js로 흉내 낸 것이라 실제 기기의 모습과 다릅니다.</li>
     </ol>
     <nav class="breadcrumbs" aria-label="현재 위치">
       <a href="./">Liquid Glass Lab</a>
@@ -776,5 +844,6 @@
 <script src="kit/kit.js"></script>
 <script src="kit/sheet.js"></script>
 <script src="js/lab.js"></script>
+<script src="js/icon.js"></script>
 </body>
 </html>

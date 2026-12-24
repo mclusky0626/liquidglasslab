@@ -7,7 +7,7 @@ iOS 음악 앱의 **리퀴드 글래스(Liquid Glass)** 를 화면에서 재고,
 | 개요 | `index.html` | 3D 아이폰 위에서 돌아가는 음악 앱을 스크롤로 따라가며 봅니다. |
 | 앱 | `music.html` | 음악 앱 그 자체. 넓은 화면에서는 아이폰에 담기고, 휴대폰에서는 화면을 가득 채웁니다. |
 | 컴포넌트 | `components.html` | Figma 파일처럼 컴포넌트 세트와 변형을 늘어놓은 시트. 고르고, 속성을 바꾸고, 앱에서 찾아봅니다. |
-| 원리 | `lab.html` | 유리를 네 겹으로 뜯어 보고, 굴절과 광학, 스프링을 만져 보고, 내 유리를 만들어 코드로 가져갑니다. |
+| 원리 | `lab.html` | 유리를 네 겹으로 뜯어 보고, 투명도를 밀어 보고, 앱 아이콘을 겹겹이 벌려 보고, 굴절과 광학, 스프링을 만져 보고, 내 유리를 만들어 코드로 가져갑니다. |
 | 코딩 가이드 | `guide/` | HTML·CSS와 SwiftUI 두 트랙의 개발 문서. |
 
 ## 실행
@@ -121,8 +121,9 @@ js/nav.js         위쪽 막대
 js/*.js           페이지마다 하나씩
 kit/              컴포넌트(kit) · 앱(app) · 3D 아이폰(phone) · 컴포넌트 시트(sheet) · 아이콘 · 노래 정보
 guide/            코딩 가이드
-vendor/           three.js (MIT)
+vendor/           three.js (MIT). three.entry.js에 적은 것만 묶었습니다
 assets/music/     앨범 커버, 음원
+assets/icon-layers.webp  앱 아이콘 분해도. 3D를 못 쓸 때의 그림
 assets/phone/     iPhone 18 Pro 모델 (GLB, AR용 USDZ), 3D를 못 쓸 때의 그림
 assets/*.jpg      원리·가이드 페이지의 배경 사진과 그림
 ```
