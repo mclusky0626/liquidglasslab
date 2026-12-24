@@ -424,11 +424,20 @@
     kick();
   }
 
+  /* ---------- 유리 뒤에 까는 앱 화면 (구조 · 투명도) ---------- */
+  const cell = (id) => `<music-cell art="${id}" name="${esc(ALBUMS[id].title)}" sub="${esc(ALBUMS[id].artist)}"></music-cell>`;
+  const song = (id) => `<music-song art="${TRACKS[id].album}" name="${esc(TRACKS[id].title)}" artist="${esc(TRACKS[id].artist)}"></music-song>`;
+  const shelf = (name, ids) => `<section class="sec"><music-section name="${name}"></music-section><div class="hs">${ids.map(cell).join('')}</div></section>`;
+  const songs = `<div class="rows">${['goldberg-aria', 'nocturne', 'wtc-prelude-c', 'impromptu', 'valse', 'american', 'morning', 'figaro', 'hebrides', 'raindrop', 'vltava', 'mountain-king'].map(song).join('')}</div>`;
+  const shelves = shelf('Piano at Night', ['nocturnes', 'preludes', 'impromptu']) + shelf('Recently Played', ['hebrides', 'figaro', 'peergynt']) + shelf('Chamber Music', ['american', 'wtc', 'goldberg']) + shelf('Orchestral', ['mavlast', 'peergynt', 'figaro']);
+  const pageOf = (key) => (key === 'white' ? shelves : songs);
+  const swatches = () => Object.entries(window.Sheet.LOOKS).map(([k, l], i) => `<button type="button" data-look="${k}" aria-pressed="${!i}" aria-label="${['흰 화면', '파란 재생 목록', '모래색 재생 목록', '올리브색 재생 목록'][i]}" style="--c:${l.swatch}"></button>`).join('');
+
   /* ---------- 구조: 앱의 유리를 네 겹으로 ----------
      왼쪽은 앱에 쓰인 요소 그대로이고, 오른쪽은 같은 유리를 겹마다 떼어 띄운 그림입니다.
      스위치는 양쪽에 함께 듣습니다. */
   function initLayers() {
-    const { LOOKS, SCENES, paint } = window.Sheet;
+    const { SCENES, paint } = window.Sheet;
     const stage = $('#layers-stage');
     const page = $('.page', stage);
     const player = $('glass-mini-player', stage);
@@ -459,12 +468,6 @@
     }
     const track = () => { until = performance.now() + 640; if (!raf) raf = requestAnimationFrame(place); };
 
-    const cell = (id) => `<music-cell art="${id}" name="${esc(ALBUMS[id].title)}" sub="${esc(ALBUMS[id].artist)}"></music-cell>`;
-    const song = (id) => `<music-song art="${TRACKS[id].album}" name="${esc(TRACKS[id].title)}" artist="${esc(TRACKS[id].artist)}"></music-song>`;
-    const shelf = (name, ids) => `<section class="sec"><music-section name="${name}"></music-section><div class="hs">${ids.map(cell).join('')}</div></section>`;
-    const songs = `<div class="rows">${['goldberg-aria', 'nocturne', 'wtc-prelude-c', 'impromptu', 'valse', 'american', 'morning', 'figaro', 'hebrides', 'raindrop', 'vltava', 'mountain-king'].map(song).join('')}</div>`;
-    const shelves = shelf('Piano at Night', ['nocturnes', 'preludes', 'impromptu']) + shelf('Recently Played', ['hebrides', 'figaro', 'peergynt']) + shelf('Chamber Music', ['american', 'wtc', 'goldberg']) + shelf('Orchestral', ['mavlast', 'peergynt', 'figaro']);
-
     // 분해도의 굴절 판: 바닥에 깔린 화면을 복제해, 떨어진 자리에서도 같은 곳을 비춥니다
     const bend = $('#layer-bend');
     const { refraction, bezel, blur } = Kit.SPEC.bar;
@@ -475,7 +478,7 @@
       paint(stage, key);
       paint(stack, key);
       stack.parentNode.classList.toggle('is-dark', stack.dataset.tone === 'dark');
-      page.innerHTML = key === 'white' ? shelves : songs;
+      page.innerHTML = pageOf(key);
       $('.scroller', stage).scrollTop = key === 'white' ? 58 : 20;
       $('.mscreen', under).innerHTML = SCENES.bottom(key);
       apply();
@@ -511,7 +514,7 @@
 
     // 바탕을 바꾸면 톤 곡선도 그 화면의 것으로 바뀝니다
     const looks = $('#layer-looks');
-    looks.innerHTML = Object.entries(LOOKS).map(([k, l], i) => `<button type="button" data-look="${k}" aria-pressed="${!i}" aria-label="${['흰 화면', '파란 재생 목록', '모래색 재생 목록', '올리브색 재생 목록'][i]}" style="--c:${l.swatch}"></button>`).join('');
+    looks.innerHTML = swatches();
     chipGroup($$('button', looks), (b) => show(b.dataset.look));
 
     player.addEventListener('player-toggle', () => player.toggleAttribute('playing'));
@@ -526,6 +529,86 @@
     range.addEventListener('input', upd);
     new ResizeObserver(track).observe(labels);
     upd();
+    show('white');
+  }
+
+  /* ---------- 투명도: 맑은 유리부터 짙은 유리까지 ----------
+     가운데(50)는 kit.js에 적힌, 화면에서 잰 유리 그대로입니다.
+     맑은 쪽으로 가면 톤 곡선을 풀고 흐림을 걷어 뒤 화면을 그대로 통과시키고,
+     짙은 쪽으로 가면 뒤 화면을 더 넓게 번지게 한 다음 그 위에 면의 색(--g-face)을 칠합니다. */
+  function initClarity() {
+    const { LOOKS, paint } = window.Sheet;
+    const stage = $('#clarity-stage');
+    const page = $('.page', stage);
+    const player = $('glass-mini-player', stage);
+    const range = $('#clarity');
+    const code = $('#clarity-code code');
+    const ratioEl = $('#clarity-ratio');
+    let key = 'white';
+
+    const mix = (a, b, t) => a + (b - a) * t;
+    const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+    const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    // kit.css의 --g-face와 같은 색
+    const faceOf = (look) => (look.tone ? rgb(look.tint).map((v) => mix(1, v, look.tone === 'dark' ? 0.96 : 0.4)) : [0.98, 0.98, 0.98]);
+
+    function recipe(v, spec, base) {
+      const clear = Math.max(0, (50 - v) / 50);
+      const deep = Math.max(0, (v - 50) / 50);
+      const last = base.tone.length - 1;
+      return {
+        blur: +mix(spec.blur, 0.3, clear).toFixed(2),
+        tone: base.tone.map((y, i) => +mix(y, i / last, clear * 0.9).toFixed(3)),
+        soft: [+mix(mix(spec.wide, 6, clear), 30, deep).toFixed(1)].concat(base.sharp.map((k) => +mix(mix(k, 0.96, clear), 0.04, deep).toFixed(3))),
+        saturation: +mix(base.saturation, 1, clear).toFixed(2),
+        veil: +(deep * 0.92).toFixed(2),
+      };
+    }
+
+    function apply() {
+      const v = +range.value;
+      const look = LOOKS[key];
+      const base = Kit.TONES[look.tone === 'dark' ? 'dark' : 'light'];
+      const flat = root.classList.contains('reduce-transparency');
+      stage.querySelectorAll('.gk').forEach((g) => {
+        if (!g.__glass || g.dataset.g === 'lens') return;
+        const { veil, ...o } = recipe(v, Kit.SPEC[g.dataset.g || 'button'], base);
+        g.__glass.set(o);
+      });
+      const r = recipe(v, Kit.SPEC.bar, base);
+      // 투명도 줄이기를 켠 사람에게는 슬라이더가 어디에 있든 불투명한 면을 보여 줍니다
+      stage.style.setProperty('--g-veil', flat ? 0.97 : r.veil);
+      stage.style.setProperty('--g-flat', flat ? 0.97 : mix(0.12, 0.97, v / 100).toFixed(2));
+
+      // 글자에 가장 불리한 뒤 화면(검은 글자에는 검정, 흰 글자에는 흰색)이 왔을 때의 대비
+      const dark = look.tone === 'dark';
+      const worst = dark ? r.tone[r.tone.length - 1] : r.tone[0];
+      const veil = flat ? 0.97 : r.veil;
+      const l = lum(faceOf(look).map((c) => mix(worst, c, veil)));
+      const ratio = dark ? 1.05 / (l + 0.05) : (l + 0.05) / 0.05;
+      ratioEl.textContent = ratio.toFixed(1) + ' : 1';
+      ratioEl.classList.toggle('is-low', ratio < 4.5);
+      $('#clarity-verdict').textContent = ratio < 4.5 ? '작은 글자의 기준 4.5 : 1에 못 미칩니다' : '작은 글자의 기준 4.5 : 1을 넘습니다';
+      const name = v < 20 ? '맑게' : v < 45 ? '조금 맑게' : v <= 55 ? '기본' : v <= 80 ? '조금 짙게' : '짙게';
+      $('#clarity-val').textContent = name;
+      range.setAttribute('aria-valuetext', name);
+      code.textContent = `glass.set({\n  blur: ${r.blur},\n  soft: [${r.soft.join(', ')}],\n  tone: [${r.tone.map((n) => String(n).replace(/^0(?=\.)/, '')).join(', ')}],\n  saturation: ${r.saturation}\n});\n\n.glass::before {\n  opacity: ${r.veil}; /* 면의 색 */\n}`;
+    }
+    function show(next) {
+      key = next;
+      paint(stage, key);
+      page.innerHTML = pageOf(key);
+      $('.scroller', stage).scrollTop = key === 'white' ? 72 : 20;
+      stage.querySelectorAll('.gk').forEach((g) => { if (g.__glass) Kit.glass(g); });
+      apply();
+    }
+    const looks = $('#clarity-looks');
+    looks.innerHTML = swatches();
+    chipGroup($$('button', looks), (b) => show(b.dataset.look));
+    range.addEventListener('input', apply);
+    document.addEventListener('a11ychange', apply);
+    player.addEventListener('player-toggle', () => player.toggleAttribute('playing'));
     show('white');
   }
 
@@ -1513,6 +1596,7 @@
   $$('.bg[data-bg]').forEach((layer) => setBg(layer, layer.dataset.bg));
   initHero();
   initLayers();
+  initClarity();
   initLab();
   initPasses();
   initOptics();

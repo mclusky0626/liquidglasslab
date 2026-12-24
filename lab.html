@@ -46,7 +46,7 @@
       <div>
         <p class="hero__sub">리퀴드 글래스는 덧칠한 그림이 아닙니다. 뒤에 있는 화면을 가져와 밝기를 고르고, 가장자리에서 꺾고, 테두리에 빛 한 줄을 얹습니다. <strong>유리를 끌어 글자 위로 옮겨 보세요.</strong></p>
         <nav class="toc" aria-label="이 페이지의 내용">
-          <a href="#layers">구조</a><a href="#refraction">굴절</a><a href="#optics">광학</a><a href="#motion">인터랙션</a><a href="#build">직접 만들기</a><a href="#performance">성능</a><a href="#compare">비교</a><a href="#values">접근성</a>
+          <a href="#layers">구조</a><a href="#clarity-section">투명도</a><a href="#refraction">굴절</a><a href="#optics">광학</a><a href="#motion">인터랙션</a><a href="#build">직접 만들기</a><a href="#performance">성능</a><a href="#compare">비교</a><a href="#values">접근성</a>
         </nav>
       </div>
       <div class="hero__tools">
@@ -167,6 +167,43 @@
 }</code></pre>
     </li>
   </ul>
+</section>
+
+<!-- ============ 투명도: 맑은 유리부터 짙은 유리까지 ============ -->
+<section class="band band--paper section" id="clarity-section" aria-labelledby="clarity-title">
+  <div class="wrap wrap--wide section-head">
+    <h2 class="headline" id="clarity-title">맑게, <br>또는 짙게.</h2>
+    <p class="copy">iOS 27의 설정에는 유리를 아주 맑게도, 색이 꽉 차게도 바꾸는 슬라이더가 있습니다. <strong>슬라이더를 끝에서 끝까지 밀며</strong> 뒤 화면과 글자가 어떻게 자리를 다투는지 보세요.<a class="fn-ref" href="#fn-8" aria-label="각주 8">8</a></p>
+  </div>
+
+  <div class="wrap wrap--wide clarity">
+    <div class="clarity__live stage">
+      <div class="layers__screen mapp" id="clarity-stage" data-kit data-glass-root>
+        <div class="mapp__fit"><div class="mscreen" data-glass-behind><div class="scroller" tabindex="0" role="group" aria-label="유리 뒤의 화면. 위아래로 넘길 수 있습니다."><div class="page" inert></div></div></div></div>
+        <div class="mapp__bars">
+          <glass-mini-player song="Raindrop" artist="Frédéric Chopin" art="preludes"></glass-mini-player>
+          <glass-tab-bar selected="home"></glass-tab-bar>
+        </div>
+      </div>
+    </div>
+    <div class="clarity__panel">
+      <div class="control">
+        <div class="control__head"><label for="clarity">유리의 투명도</label><output class="control__val" for="clarity" id="clarity-val">기본</output></div>
+        <input class="range" type="range" id="clarity" min="0" max="100" value="50">
+        <div class="clarity__ends" aria-hidden="true"><span>맑게</span><span>짙게</span></div>
+      </div>
+      <div class="clarity__row">
+        <span class="clarity__label" id="clarity-looks-label">유리 뒤의 화면</span>
+        <div class="tints" id="clarity-looks" role="group" aria-labelledby="clarity-looks-label"></div>
+      </div>
+      <dl class="clarity__fact">
+        <dt>가장 불리한 자리에서의 글자 대비</dt>
+        <dd id="clarity-ratio">4.9 : 1</dd>
+        <dd class="clarity__verdict" id="clarity-verdict"></dd>
+      </dl>
+<pre class="code" id="clarity-code" tabindex="0" aria-label="지금 유리의 값"><code></code></pre>
+    </div>
+  </div>
 </section>
 
 <!-- ============ 굴절 ============ -->
@@ -693,6 +730,7 @@
       <li id="fn-5">이 페이지는 Apple과 관련이 없는 학습용 작업입니다. Apple, Apple Music, iPhone, Liquid Glass는 Apple Inc.의 상표입니다.</li>
       <li id="fn-6">배경 일러스트의 저작권은 각 저작권자에게 있습니다. 【推しの子】 © 赤坂アカ×横槍メンゴ／集英社・【推しの子】製作委員会.</li>
       <li id="fn-7">시카고와 빅서 사진은 Carol M. Highsmith Archive, Library of Congress의 퍼블릭 도메인 자료입니다. 그림과 포스터는 저작권이 끝난 작품입니다. 호쿠사이 「가나가와 앞바다의 높은 파도 아래」, 쇠라 「그랑드 자트 섬의 일요일 오후」, 쥘 셰레 「팔레 드 글라스」는 Art Institute of Chicago(CC0), 반 고흐 「별이 빛나는 밤」은 MoMA 소장품을 찍은 Google Arts &amp; Culture 사진(위키미디어 공용, 퍼블릭 도메인)입니다. 앨범 커버는 이 사이트를 위해 새로 디자인했습니다.</li>
+      <li id="fn-8">투명도 슬라이더는 <a href="https://developer.apple.com/videos/play/wwdc2026/102/">WWDC26 Platforms State of the Union</a>에서 소개된 iOS 27의 설정을 본떴습니다. 가운데는 이 사이트가 잰 유리이고, 양 끝의 값은 눈으로 맞춘 근사입니다. 대비는 검은 글자 뒤에 검정이, 흰 글자 뒤에 흰색이 왔을 때를 셈한 값입니다.</li>
     </ol>
     <nav class="breadcrumbs" aria-label="현재 위치">
       <a href="./">Liquid Glass Lab</a>
